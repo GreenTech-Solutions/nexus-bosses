@@ -1,4 +1,9 @@
 ---------------------------------------------------------------------------------------------------
+Version: 3.0.4
+Date: 2026-11-30
+  Bugfixes:
+    - [bosses] boss copies stay within the engine health limit, so the game loads with Big Monsters' health settings at their maximum
+---------------------------------------------------------------------------------------------------
 Version: 3.0.3
 Date: 2026-11-23
   Balancing:
