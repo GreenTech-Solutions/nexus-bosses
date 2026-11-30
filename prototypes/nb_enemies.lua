@@ -11,6 +11,23 @@ local HEALTH = settings.startup["nexus-bosses-boss-health"].value --[[@as number
 local SPAWNER_GROWTH = data.raw["utility-constants"].default.spawner_evolution_factor_health_modifier
   ^ cfg.EVOLUTION
 
+-- The game refuses to load an entity whose max_health is above 2^31. The copies of Big Monsters take their health
+-- from its prototypes, which its own startup settings can raise far past that (bm-big-enemy-hp-multiplier 10 with
+-- bm-big-enemy-hp-variant 4 gives the fire Colossus 9.1e9), and "nexus-bosses-boss-health" multiplies on top.
+local MAX_HEALTH = 2 ^ 31
+
+---The health for a boss prototype, held at the engine limit.
+---@param name string
+---@param health number
+---@return number
+local function boss_health(name, health)
+  if health > MAX_HEALTH then
+    log("[nexus-bosses] " .. name .. ": max_health " .. health .. " is above the engine limit, set to " .. MAX_HEALTH)
+    return MAX_HEALTH
+  end
+  return health
+end
+
 ---A copy of a prototype under the mod's name. Never placed by the map generator, never minable.
 ---@param type_name string
 ---@param original string
@@ -44,10 +61,10 @@ end
 -- Arachnid Queen and her nests. Their health is set by cfg.QUEEN_HEALTH and cfg.NEST_HEALTH. The nest is an arachnid
 -- spawner that breeds warriors and spitters only and keeps four of them at its side.
 local queen = copy("unit", "maf-boss-arachnid-biter-10", cfg.QUEEN)
-queen.max_health = cfg.QUEEN_HEALTH * HEALTH
+queen.max_health = boss_health(cfg.QUEEN, cfg.QUEEN_HEALTH * HEALTH)
 
 local nest = copy("unit-spawner", "arachnid-spawner-unitspawner", cfg.QUEEN_NEST)
-nest.max_health = cfg.NEST_HEALTH * HEALTH / SPAWNER_GROWTH
+nest.max_health = boss_health(cfg.QUEEN_NEST, cfg.NEST_HEALTH * HEALTH / SPAWNER_GROWTH)
 nest.max_count_of_owned_units = 4
 nest.max_friends_around_to_spawn = 4
 nest.result_units = {
@@ -57,13 +74,13 @@ nest.result_units = {
 
 -- Twin Maws: the two boss worms of Big Monsters.
 local maw_fire = copy("turret", "maf-worm-boss-fire-shooter", cfg.MAW_FIRE)
-maw_fire.max_health = maw_fire.max_health * cfg.MAW_FIRE_HEALTH_SHARE * HEALTH
+maw_fire.max_health = boss_health(cfg.MAW_FIRE, maw_fire.max_health * cfg.MAW_FIRE_HEALTH_SHARE * HEALTH)
 local maw_acid = copy("turret", "bm-worm-boss-acid-shooter", cfg.MAW_ACID)
-maw_acid.max_health = maw_acid.max_health * cfg.MAW_ACID_HEALTH_SHARE * HEALTH
+maw_acid.max_health = boss_health(cfg.MAW_ACID, maw_acid.max_health * cfg.MAW_ACID_HEALTH_SHARE * HEALTH)
 
 -- Last Commander: Big Monsters supplies the unit prototype; this mod spawns and controls the copy.
 local commander = copy("unit", "bm_fake_human_ultimate_boss_cannon_20", cfg.COMMANDER)
-commander.max_health = cfg.COMMANDER_HEALTH * HEALTH
+commander.max_health = boss_health(cfg.COMMANDER, cfg.COMMANDER_HEALTH * HEALTH)
 
 -- The six Colossus variants are copies of Big Monsters' level 5 units. Keep the original prototypes untouched:
 -- Big Monsters only supplies the source prototypes; Nexus Bosses spawns and controls these copies.
@@ -78,26 +95,26 @@ for _, variant in ipairs(cfg.COLOSSUS_VARIANTS) do
     error("nexus-bosses: " .. variant.original .. " of Big Monsters has no max_health")
   end
   local colossus = copy("unit", variant.original, cfg.COLOSSUS_PREFIX .. variant.id)
-  colossus.max_health = original_health * variant.health_share * HEALTH
+  colossus.max_health = boss_health(colossus.name, original_health * variant.health_share * HEALTH)
   colossus_variants[#colossus_variants + 1] = colossus
 end
 
 -- Plague Hulk: the crashed ship of Toxic_biters. Its spawner picks boss biters by evolution; at most 7 at its side.
 local hulk = copy("unit-spawner", "tb_infected_ship_boss", cfg.HULK)
-hulk.max_health = cfg.HULK_HEALTH * HEALTH / SPAWNER_GROWTH
+hulk.max_health = boss_health(cfg.HULK, cfg.HULK_HEALTH * HEALTH / SPAWNER_GROWTH)
 hulk.max_count_of_owned_units = 7
 hulk.max_friends_around_to_spawn = 5
 
 -- Storm Guardian: walks in the storms it feeds on, so lightning must not hurt it.
 local guardian = copy("unit", "walking-electric-unit-boss-10", cfg.GUARDIAN)
-guardian.max_health = cfg.GUARDIAN_HEALTH * HEALTH
+guardian.max_health = boss_health(cfg.GUARDIAN, cfg.GUARDIAN_HEALTH * HEALTH)
 immune_to(guardian, "electric")
 
 -- Watcher and Rogue Spidertron keep the behavior and visuals of their source prototypes, with their own health.
 local watcher = copy("spider-vehicle", "maf_flying_saucer_8", cfg.WATCHER)
-watcher.max_health = cfg.WATCHER_HEALTH * HEALTH
+watcher.max_health = boss_health(cfg.WATCHER, cfg.WATCHER_HEALTH * HEALTH)
 local spidertron = copy("spider-vehicle", "bm-spidertron_5", cfg.SPIDERTRON)
-spidertron.max_health = cfg.SPIDERTRON_HEALTH * HEALTH
+spidertron.max_health = boss_health(cfg.SPIDERTRON, cfg.SPIDERTRON_HEALTH * HEALTH)
 
 data:extend({ queen, nest, maw_fire, maw_acid, commander, hulk, guardian, watcher, spidertron })
 data:extend(colossus_variants)
@@ -105,7 +122,7 @@ data:extend(colossus_variants)
 -- Devourer: a big demolisher whose health is set by cfg.DEVOURER_HEALTH. Every segment prototype has the health of the
 -- head, so the segments are copied too; they carry the Devourer's name in the tooltip of the body.
 local devourer = copy("segmented-unit", "big-demolisher", cfg.DEVOURER)
-devourer.max_health = cfg.DEVOURER_HEALTH * HEALTH
+devourer.max_health = boss_health(cfg.DEVOURER, cfg.DEVOURER_HEALTH * HEALTH)
 devourer.healing_per_tick = cfg.DEVOURER_HEALING_PER_TICK * HEALTH
 devourer.factoriopedia_simulation = nil -- the original one creates a big-demolisher
 
