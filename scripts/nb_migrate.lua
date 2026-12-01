@@ -12,6 +12,8 @@ local M = {}
 
 -- The camp used to put this item in its ship.
 local OLD_CAMP_ITEM = "advanced-photon-processor"
+-- Any additional processors in an old camp were put there by the player.
+local OLD_CAMP_COUNT = 3
 
 -- Every migration of M.run, in order; a new migration is added here too.
 M.NAMES = { "bm-summon", "vault-relic", "lair-guards", "glyphs", "whisper-timers", "camp-parts" }
@@ -100,7 +102,7 @@ function M.run()
     if camp and camp.entity.valid then
       local inventory = camp.entity.get_inventory(defines.inventory.chest)
       if inventory then
-        local count = inventory.get_item_count(OLD_CAMP_ITEM)
+        local count = math.min(inventory.get_item_count(OLD_CAMP_ITEM), OLD_CAMP_COUNT)
         if count > 0 then
           local removed = inventory.remove({ name = OLD_CAMP_ITEM, count = count })
           if removed > 0 then
