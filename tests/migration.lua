@@ -187,25 +187,36 @@ describe("save migrations", function()
     storage.vault.revealed[force_name] = previous_revealed
   end)
 
-  test("a camp made before the stage parts trades its advanced photon processors for the part of the Whisper", function()
+  test("a camp made before the stage parts trades only its three processors for parts of the Whisper", function()
     local previous_camp = storage.story.places.camp
     local surface = helpers.nexus()
-    local spot = surface.find_non_colliding_position(cfg.CAMP, { x = 400, y = -400 }, 20, 1)
+    local position = { x = 400, y = -400 }
+    surface.request_to_generate_chunks(position, 1)
+    surface.force_generate_chunk_requests()
+    local spot = surface.find_non_colliding_position(cfg.CAMP, position, 20, 1)
     assert(spot, "there was no clear spot for the camp migration test")
     local camp = surface.create_entity({ name = cfg.CAMP, position = spot, force = "neutral" })
     assert(camp, "the camp migration test container could not be created")
     storage.story.places.camp = { entity = camp, position = camp.position }
 
     local inventory = assert(camp.get_inventory(defines.inventory.chest), "the test camp has no chest inventory")
-    assert(inventory.insert({ name = "advanced-photon-processor", count = 3 }) == 3,
-      "the old camp processors could not be inserted")
-    remote.call("nexus-bosses", "forget_migration", "camp-parts")
-    remote.call("nexus-bosses", "migrate")
+    for _, case in ipairs({ { processors = 5, remaining = 2 }, { processors = 2, remaining = 0 } }) do
+      if inventory.get_item_count(cfg.CIRCLES[1].part) > 0 then
+        inventory.remove({ name = cfg.CIRCLES[1].part, count = inventory.get_item_count(cfg.CIRCLES[1].part) })
+      end
+      assert(inventory.insert({ name = "advanced-photon-processor", count = case.processors }) == case.processors,
+        "the old camp processors could not be inserted")
+      remote.call("nexus-bosses", "forget_migration", "camp-parts")
+      remote.call("nexus-bosses", "migrate")
 
-    assert(inventory.get_item_count("advanced-photon-processor") == 0,
-      "the camp migration left advanced photon processors in the ship")
-    assert(inventory.get_item_count(cfg.CIRCLES[1].part) == 3,
-      "the camp migration did not replace the processors with three parts of the Whisper")
+      assert(inventory.get_item_count("advanced-photon-processor") == case.remaining,
+        "the camp migration did not leave the player's extra processors in the ship")
+      assert(inventory.get_item_count(cfg.CIRCLES[1].part) == case.processors - case.remaining,
+        "the camp migration did not replace the old processors with parts of the Whisper")
+      if case.remaining > 0 then
+        inventory.remove({ name = "advanced-photon-processor", count = case.remaining })
+      end
+    end
 
     storage.story.places.camp = previous_camp
     if camp.valid then
