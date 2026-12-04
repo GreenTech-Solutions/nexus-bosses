@@ -12,6 +12,7 @@ for _, required in ipairs(cfg.REQUIRED) do
   end
 end
 
+require("prototypes.nb_bm_worms")
 require("prototypes.nb_nexus")
 require("prototypes.nb_enemies")
 require("prototypes.nb_items")
