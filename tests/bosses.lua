@@ -34,6 +34,36 @@ local function player_entity_at(surface, name, position, radius)
   return entity
 end
 
+---Clears the ground for test buildings: the tile under center everywhere within radius, and no neutral entities
+---(cliffs, rocks, trees). Bosses spawn far from the beacon, where the terrain of Nexus is not checked.
+---@param surface LuaSurface
+---@param center MapPosition
+---@param radius number
+local function clear_ground(surface, center, radius)
+  local cx, cy = util.xy(center)
+  local floor = surface.get_tile(math.floor(cx), math.floor(cy)).name
+  local tiles = {}
+  for x = math.floor(cx - radius), math.ceil(cx + radius) do
+    for y = math.floor(cy - radius), math.ceil(cy + radius) do
+      if surface.get_tile(x, y).name ~= floor then
+        tiles[#tiles + 1] = { name = floor, position = { x, y } }
+      end
+    end
+  end
+  if #tiles > 0 then
+    surface.set_tiles(tiles)
+  end
+  local area = { { cx - radius, cy - radius }, { cx + radius, cy + radius } }
+  local removed = 0
+  for _, entity in ipairs(surface.find_entities_filtered({ area = area, force = "neutral" })) do
+    if entity.valid and entity.destroy() then
+      removed = removed + 1
+    end
+  end
+  log(string.format("nexus-bosses test: ground at (%.1f,%.1f) cleared, %d tiles set to %s, %d neutral entities removed",
+    cx, cy, #tiles, floor, removed))
+end
+
 ---@param surface LuaSurface
 ---@param position MapPosition
 ---@return LuaEntity
@@ -357,6 +387,7 @@ describe("reworked bosses", function()
       if not poles_ready then
         local boss = helpers.tracked(summon, "boss")
         assert(boss and boss.position, "the Rogue Spidertron position is missing from the summon snapshot")
+        clear_ground(surface, { x = boss.position.x + 20, y = boss.position.y }, 20)
         near_pole = player_entity_at(surface, "small-electric-pole",
           { x = boss.position.x + 6, y = boss.position.y })
         busy_pole = player_entity_at(surface, "small-electric-pole",
