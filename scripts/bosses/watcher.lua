@@ -19,6 +19,9 @@ local APPROACH_SECONDS = 18
 local STAND_OFF = 30
 local STAND_OFF_TOLERANCE = 2
 local STAND_OFF_ADJUSTMENTS = 8
+-- The saucer flies past its autopilot destination before it stops: 4.3 tiles in a test run, so a point exactly
+-- STAND_OFF from a building ended 25.7 tiles from it. It aims this much farther out.
+local OVERSHOOT = 6
 local ROCKETS = 4
 local AMMO = { { name = cfg.WATCHER_AMMO, count = 1 } }
 
@@ -35,8 +38,8 @@ local function safe_approach_point(surface, saucer, target)
     dx, dy, length = 1, 0, 1
   end
   local point = {
-    x = tx + dx / length * STAND_OFF,
-    y = ty + dy / length * STAND_OFF,
+    x = tx + dx / length * (STAND_OFF + OVERSHOOT),
+    y = ty + dy / length * (STAND_OFF + OVERSHOOT),
   }
 
   for _ = 1, STAND_OFF_ADJUSTMENTS do
@@ -56,8 +59,8 @@ local function safe_approach_point(surface, saucer, target)
       return nil
     end
     point = {
-      x = bx + dx / length * STAND_OFF,
-      y = by + dy / length * STAND_OFF,
+      x = bx + dx / length * (STAND_OFF + OVERSHOOT),
+      y = by + dy / length * (STAND_OFF + OVERSHOOT),
     }
   end
 
