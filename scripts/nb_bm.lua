@@ -114,12 +114,36 @@ function M.sweep(names)
         removed = removed + #found
         log("nexus-bosses: removed " .. #found .. " monsters of Big Monsters from " .. name
           .. ", which is not in the list of its random events")
-        game.print({ "nexus-bosses.msg-big-monsters-removed", #found,
-          surface.planet and ("[planet=" .. name .. "]") or name }, { color = util.COLORS.info })
+        local pending = storage.bm_removed_pending or {}
+        storage.bm_removed_pending = pending
+        pending[name] = (pending[name] or 0) + #found
       end
     end
   end
   return removed
+end
+
+-- Big Monsters may keep making monsters on a surface for a while (an invasion it queued there spawns one a second),
+-- so the chat gets one line per surface at most every five minutes, with the count since the last line.
+local NOTICE_TICKS = 5 * 60 * 60
+
+---Prints the removals collected since the last line of each surface, if its five minutes have passed.
+local function notify()
+  local pending = storage.bm_removed_pending
+  if not pending then
+    return
+  end
+  local last = storage.bm_removed_notified or {}
+  storage.bm_removed_notified = last
+  for name, count in pairs(pending) do
+    if not last[name] or game.tick - last[name] >= NOTICE_TICKS then
+      local surface = game.surfaces[name]
+      local shown = surface and surface.planet and ("[planet=" .. name .. "]") or name
+      game.print({ "nexus-bosses.msg-big-monsters-removed", count, shown }, { color = util.COLORS.info })
+      last[name] = game.tick
+      pending[name] = nil
+    end
+  end
 end
 
 ---Every second: the enemy force counts its entities of each prototype at no cost, so only the prototypes whose count
@@ -141,6 +165,7 @@ function M.on_second()
       counts[name] = enemy.get_entity_count(name)
     end
   end
+  notify()
 end
 
 return M
