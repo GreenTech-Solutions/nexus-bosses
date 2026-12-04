@@ -1,4 +1,11 @@
 ---------------------------------------------------------------------------------------------------
+Version: 3.0.6
+Date: 2026-12-04
+  Bugfixes:
+    - [big-monsters] queued invasions end when its events are off, the sweep knows its Gleba pentapods
+    - [big-monsters] the map generator places no worms of Big Monsters
+    - [big-monsters] the removal notice shows once per surface every five minutes, with the count since the last one
+---------------------------------------------------------------------------------------------------
 Version: 3.0.5
 Date: 2026-12-01
   Bugfixes:
