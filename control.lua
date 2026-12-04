@@ -248,7 +248,7 @@ end)
 -- In-game tests (FactorioTest, tools/test/run.sh -m <this folder> in the pack). Never in a release: tests/ is export-ignored.
 if script.active_mods["factorio-test"] then
   require("__factorio-test__/init")({
-    "tests.harness", "tests.fight", "tests.telegraph", "tests.bosses", "tests.search",
+    "tests.harness", "tests.fight", "tests.telegraph", "tests.bosses", "tests.search", "tests.big_monsters",
     "tests.whisper", "tests.defeat", "tests.lair", "tests.migration", "tests.vault", "tests.duration", -- Duration researches every technology, so these tests run last.
   })
 end

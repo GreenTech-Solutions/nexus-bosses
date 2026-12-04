@@ -53,6 +53,12 @@ function M.apply_planets_setting()
   for _, surface in pairs(game.surfaces) do
     M.on_surface_created(surface)
   end
+  if events_off() then
+    -- What Big Monsters queued before its events went off still comes: an invasion spawns one monster a second. Its
+    -- destroy_all empties that queue and removes the monsters of its events it keeps track of (never the bosses of
+    -- this mod, which are copies made here). It may fail on an entry it lost, the queue is emptied first.
+    call("destroy_all")
+  end
 end
 
 ---A surface was created (Big Monsters, a dependency, has already taken it in, if it is one of its planets).
@@ -65,12 +71,17 @@ end
 -- Not the small bosses maf-boss-biter-N and maf-boss-acid-spitter-N: the boss spawner of mferrari_lib breeds them too.
 -- Soldiers set up their own gun, laser and flamethrower turrets.
 local SWEEP_TYPES = {
-  "unit", "spider-vehicle", "segmented-unit", "unit-spawner", "turret", "ammo-turret", "electric-turret", "fluid-turret",
+  "unit", "spider-unit", "spider-vehicle", "segmented-unit", "unit-spawner", "turret", "ammo-turret", "electric-turret",
+  "fluid-turret",
 }
 local SWEEP_PREFIXES = {
   "biterzilla", "bm-motherbiterzilla", "maf-giant-", "bm_fake_human", "bm-spidertron_", "maf_flying_saucer_",
   "maf-behemoth-worm-turret", "maf-colossal-worm-turret", "bm-worm-boss-acid-shooter", "maf-worm-boss-fire-shooter",
   "bm-volcano", "bm-spawner", "mf-gleba-spawner",
+  -- the pentapods of its Gleba invasion; not the whole "bm-" prefix, other mods use it
+  "bm-small-wriggler-pentapod", "bm-small-strafer-pentapod", "bm-small-stomper-pentapod",
+  "bm-medium-wriggler-pentapod", "bm-medium-strafer-pentapod", "bm-medium-stomper-pentapod",
+  "bm-big-wriggler-pentapod", "bm-big-strafer-pentapod", "bm-big-stomper-pentapod",
 }
 
 ---@type string[]?
@@ -127,7 +138,8 @@ end
 -- so the chat gets one line per surface at most every five minutes, with the count since the last line.
 local NOTICE_TICKS = 5 * 60 * 60
 
----Prints the removals collected since the last line of each surface, if its five minutes have passed.
+---Prints the removals collected since the last line of each surface, if its five minutes have passed. A count of a
+---surface that was deleted or let in since is dropped: the line would be wrong.
 local function notify()
   local pending = storage.bm_removed_pending
   if not pending then
@@ -135,10 +147,17 @@ local function notify()
   end
   local last = storage.bm_removed_notified or {}
   storage.bm_removed_notified = last
+  for name in pairs(last) do
+    if not game.surfaces[name] then
+      last[name] = nil
+    end
+  end
   for name, count in pairs(pending) do
-    if not last[name] or game.tick - last[name] >= NOTICE_TICKS then
-      local surface = game.surfaces[name]
-      local shown = surface and surface.planet and ("[planet=" .. name .. "]") or name
+    local surface = game.surfaces[name]
+    if not surface or M.allowed_surface(name) then
+      pending[name] = nil
+    elseif not last[name] or game.tick - last[name] >= NOTICE_TICKS then
+      local shown = surface.planet and ("[planet=" .. name .. "]") or name
       game.print({ "nexus-bosses.msg-big-monsters-removed", count, shown }, { color = util.COLORS.info })
       last[name] = game.tick
       pending[name] = nil
