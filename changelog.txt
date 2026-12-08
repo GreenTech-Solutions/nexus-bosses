@@ -1,4 +1,9 @@
 ---------------------------------------------------------------------------------------------------
+Version: 3.0.8
+Date: 2026-12-08
+  Info:
+    - The changelog is rewritten in plain words for players, and every version lists the mods it made required, optional, incompatible or removed.
+---------------------------------------------------------------------------------------------------
 Version: 3.0.7
 Date: 2026-12-04
   Bugfixes:
