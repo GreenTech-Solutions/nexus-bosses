@@ -9,7 +9,6 @@ README.md export-ignore
 .github export-ignore
 .gitignore export-ignore
 .gitattributes export-ignore
-changes/ export-ignore
 # check settings and portal tooling, not part of the mod
 .luacheckrc export-ignore
 .emmyrc.json export-ignore
