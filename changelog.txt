@@ -2,102 +2,121 @@
 Version: 3.0.7
 Date: 2026-12-04
   Bugfixes:
-    - The Watcher stops at least 30 tiles from player buildings.
+    - The Watcher stops at least 30 tiles from player buildings
 ---------------------------------------------------------------------------------------------------
 Version: 3.0.6
 Date: 2026-12-04
   Bugfixes:
-    - Queued Big Monsters invasions end when its events are off, and its Gleba pentapods are removed like its other monsters.
-    - The map generator no longer places Big Monsters worms.
-    - The notice about removed Big Monsters shows once per surface every five minutes, with the count since the last one.
+    - Queued Big Monsters invasions end when its events are off, and its Gleba pentapods are removed like its other monsters
+    - The map generator no longer places Big Monsters worms
+    - The notice about removed Big Monsters shows once per surface every five minutes, with the count since the last one
 ---------------------------------------------------------------------------------------------------
 Version: 3.0.5
 Date: 2026-12-01
   Bugfixes:
-    - An older camp trades only the three processors it gave for Whisper parts. Processors a player put in the camp stay.
+    - An older camp trades only the three processors it gave for Whisper parts
+    - Processors a player put in the camp stay
 ---------------------------------------------------------------------------------------------------
 Version: 3.0.4
 Date: 2026-11-30
   Bugfixes:
-    - The game loads with the Big Monsters health settings at their maximum.
+    - The game loads with the Big Monsters health settings at their maximum
 ---------------------------------------------------------------------------------------------------
 Version: 3.0.3
 Date: 2026-11-23
   Balancing:
-    - Whisper beacons take photon chips and Chorus beacons take photon processors, so every stage's beacon costs more.
-    - The direction finder and the camp take the Whisper part. A camp built earlier trades its processors for it.
+    - Whisper beacons take photon chips and Chorus beacons take photon processors, so every stage's beacon costs more
+    - The direction finder and the camp take the Whisper part
+    - A camp built earlier trades its processors for it
   Info:
-    - Requires Nexus 1.3.8 or later.
+    - Requires Nexus 1.3.8 or later
 ---------------------------------------------------------------------------------------------------
 Version: 3.0.2
 Date: 2026-11-21
   Bugfixes:
-    - The shade and the false alarm show with their music again. TFMG Music 0.5.2 starts Clock-Interlude without silence.
+    - The shade and the false alarm show with their music again
+    - TFMG Music 0.5.2 starts Clock-Interlude without silence
 ---------------------------------------------------------------------------------------------------
 Version: 3.0.1
 Date: 2026-11-20
   Bugfixes:
-    - Found lairs keep their guards in a new game.
-    - The shade and the false alarm show when their music starts, after the 6 s of silence at the start of Clock-Interlude.
+    - Found lairs keep their guards in a new game
+    - The shade and the false alarm show when their music starts, after the 6 s of silence at the start of Clock-Interlude
   Locale:
-    - The Last Commander has a description. The Twin Maws text says they rise sooner in a lair and once the mechanics speed up.
+    - The Last Commander has a description
+    - The Twin Maws text says they rise sooner in a lair and once the mechanics speed up
 ---------------------------------------------------------------------------------------------------
 Version: 3.0.0
 Date: 2026-11-20
   Major Features:
-    - Silence is no longer researched by crafting the warp key. The key goes into the reliquary of the vault, which opens after the Convergence. The vault is the finale. The reliquary holds no legendary trophies.
-    - Every boss is now this mod's own: the Colossus in six variants, named when the beacon is lit, the Last Commander in three phases, Twin Maws that heal and rise, the Watcher and the Rogue Spidertron. Big Monsters events no longer drive them.
+    - Silence is no longer researched by crafting the warp key
+    - The key goes into the reliquary of the vault, which opens after the Convergence
+    - The vault is the finale
+    - The reliquary holds no legendary trophies
+    - Every boss is now this mod's own: the Colossus in six variants, named when the beacon is lit, the Last Commander in three phases, Twin Maws that heal and rise, the Watcher and the Rogue Spidertron
+    - Big Monsters events no longer drive them
   Features:
-    - Mechanics speed up as a boss loses health. The Storm Guardian calls its own storm.
-    - Telegraphs warn of the attacks of the Watcher, the Rogue Spidertron, the Queen, the Devourer, the Plague Hulk and the Storm Guardian.
-    - The health bar and the Codex show the phase, weaknesses and resistances, what comes next and how to answer it. The Colossus variant and side hold until a victory. The shell breaks under weak damage.
-    - Mechanics aim at the busiest pole, the sortie and the turret group.
-    - A boss leaves after a minute with no defence near the beacon, and the beacon is lost.
-    - The pylon trades loot and trophy quality for an easier lair and weakens the mechanic of its boss. Lair fights are harder.
-    - The search shows a detector sector on the map and the signal strength on the finder. Finds have guards.
-    - Whisper hallucinations are rarer and have music of their own.
-    - New sounds for the countdown, the precursors and the whisper, growls for the Plague Hulk and the Twin Maws, and own telegraph and container sounds instead of those of the base game.
-    - Three more fight tracks and a random first one. The hallucination music plays over the current track instead of replacing it.
+    - Mechanics speed up as a boss loses health
+    - The Storm Guardian calls its own storm
+    - Telegraphs warn of the attacks of the Watcher, the Rogue Spidertron, the Queen, the Devourer, the Plague Hulk and the Storm Guardian
+    - The health bar and the Codex show the phase, weaknesses and resistances, what comes next and how to answer it
+    - The Colossus variant and side hold until a victory
+    - The shell breaks under weak damage
+    - Mechanics aim at the busiest pole, the sortie and the turret group
+    - A boss leaves after a minute with no defence near the beacon, and the beacon is lost
+    - The pylon trades loot and trophy quality for an easier lair and weakens the mechanic of its boss
+    - Lair fights are harder
+    - The search shows a detector sector on the map and the signal strength on the finder
+    - Finds have guards
+    - Whisper hallucinations are rarer and have music of their own
+    - New sounds for the countdown, the precursors and the whisper, growls for the Plague Hulk and the Twin Maws, and own telegraph and container sounds instead of those of the base game
+    - Three more fight tracks and a random first one
+    - The hallucination music plays over the current track instead of replacing it
   Balancing:
-    - Boss health is set for fights of three to six minutes.
-    - The Watcher has 210 000 health (was 280 000), so the fight takes 180 s from the first hit now that it keeps its distance.
+    - Boss health is set for fights of three to six minutes
+    - The Watcher has 210 000 health (was 280 000), so the fight takes 180 s from the first hit now that it keeps its distance
   Bugfixes:
-    - Strikes and spores reach their targets, and the pylon weakens a mechanic only once.
-    - The relic works on 2.x saves, the Devourer keeps to its territory, and three bosses escalate as they should.
-    - Codex tactics lines wrap inside the window, and the Last Commander bar names the reinforcement countdown.
-    - The Watcher stops 30 tiles from every player building, not only from the one nearest the beacon, so a fight no longer ends in seconds when it walks into the battery.
+    - Strikes and spores reach their targets, and the pylon weakens a mechanic only once
+    - The relic works on 2.x saves, the Devourer keeps to its territory, and three bosses escalate as they should
+    - Codex tactics lines wrap inside the window, and the Last Commander bar names the reinforcement countdown
+    - The Watcher stops 30 tiles from every player building, not only from the one nearest the beacon, so a fight no longer ends in seconds when it walks into the battery
   Info:
-    - Saves of 2.x keep their progress and get the glyphs of their finds.
+    - Saves of 2.x keep their progress and get the glyphs of their finds
 ---------------------------------------------------------------------------------------------------
 Version: 2.6.0
 Date: 2026-11-18
   Features:
-    - Nexus plays TREMOR, ENTROPY and four interludes of TFMG Music.
+    - Nexus plays TREMOR, ENTROPY and four interludes of TFMG Music
 ---------------------------------------------------------------------------------------------------
 Version: 2.5.6
 Date: 2026-11-13
   Bugfixes:
-    - Big Monsters no longer attacks planets outside the list of its random events. Its rocket silo attacks are off for good, and its monsters found elsewhere are removed.
+    - Big Monsters no longer attacks planets outside the list of its random events
+    - Its rocket silo attacks are off for good, and its monsters found elsewhere are removed
 ---------------------------------------------------------------------------------------------------
 Version: 2.5.5
 Date: 2026-11-12
   Balancing:
-    - Big Monsters random events are off by default on every difficulty. Its early bosses were too strong for a start even on Nightmare.
+    - Big Monsters random events are off by default on every difficulty
+    - Its early bosses were too strong for a start even on Nightmare
 ---------------------------------------------------------------------------------------------------
 Version: 2.5.4
 Date: 2026-11-11
   Bugfixes:
-    - Started saves load again. The migration of 2.5.3 changed a Big Monsters map setting that only Big Monsters may change.
+    - Started saves load again
+    - The migration of 2.5.3 changed a Big Monsters map setting that only Big Monsters may change
 ---------------------------------------------------------------------------------------------------
 Version: 2.5.3
 Date: 2026-11-11
   Features:
-    - Big Monsters random events are a map setting. On auto, the default, they are on only with the Hard and Nightmare difficulty of Razi Protocol. Its rocket silo attacks are off by default.
+    - Big Monsters random events are a map setting
+    - On auto, the default, they are on only with the Hard and Nightmare difficulty of Razi Protocol
+    - Its rocket silo attacks are off by default
 ---------------------------------------------------------------------------------------------------
 Version: 2.5.2
 Date: 2026-11-11
   Bugfixes:
-    - The mod loads before Nexus, which ends the circular dependency with Nexus 1.3.8.
+    - The mod loads before Nexus, which ends the circular dependency with Nexus 1.3.8
   Mods removed:
     - Razi Protocol 3.0 (was optional)
 ---------------------------------------------------------------------------------------------------
@@ -113,68 +132,78 @@ Date: 2026-11-06
 Version: 2.5.0
 Date: 2026-10-19
   Features:
-    - Other mods can check which bosses are defeated and open the Codex through a stable remote interface.
+    - Other mods can check which bosses are defeated and open the Codex through a stable remote interface
   Bugfixes:
-    - Opening the Codex for an unknown boss from another mod fails before the window is built, not halfway.
+    - Opening the Codex for an unknown boss from another mod fails before the window is built, not halfway
 ---------------------------------------------------------------------------------------------------
 Version: 2.4.0
 Date: 2026-10-12
   Features:
-    - After Silence, a glyph lock waits at a vault ruin on Fulgora. Four obelisks light the code in order and a console takes it. Every three wrong codes give a hint, and a map setting skips the puzzle.
-    - Below the hatch is the vault of the builders: five dark halls, the last log, nine legendary trophies and a relic. Mining the relic researches Echo of the builders.
+    - After Silence, a glyph lock waits at a vault ruin on Fulgora
+    - Four obelisks light the code in order and a console takes it
+    - Every three wrong codes give a hint, and a map setting skips the puzzle
+    - Below the hatch is the vault of the builders: five dark halls, the last log, nine legendary trophies and a relic
+    - Mining the relic researches Echo of the builders
   Mods required:
     - TFMG Music (was optional)
 ---------------------------------------------------------------------------------------------------
 Version: 2.3.1
 Date: 2026-10-12
   Locale:
-    - The warp drive gate names only the Oort cloud and Sol. Space Age opens the edge of the system and the shattered planet with its own technologies, with or without Razi Protocol.
+    - The warp drive gate names only the Oort cloud and Sol
+    - Space Age opens the edge of the system and the shattered planet with its own technologies, with or without Razi Protocol
 ---------------------------------------------------------------------------------------------------
 Version: 2.3.0
 Date: 2026-10-12
   Features:
-    - Direction finders take bearings on the boss lairs. A victory in a lair drops a second trophy of better quality, and loot.
-    - Nexus Threat storms wake the attractor ruins. Their charged shards make charged beacons that keep the storm away from the Storm Guardian.
-    - Pylons of suppression in the lairs weaken the boss by the quality of the trophy that wakes them.
-    - The camp of the Long Echo with its first log opens with the Whisper, the last stand of its commander with Silence.
-    - Whisper hallucinations at night far from the base, with a player setting.
-    - A direction finder tells when its bearing runs alongside the others and never crosses them.
+    - Direction finders take bearings on the boss lairs
+    - A victory in a lair drops a second trophy of better quality, and loot
+    - Nexus Threat storms wake the attractor ruins
+    - Their charged shards make charged beacons that keep the storm away from the Storm Guardian
+    - Pylons of suppression in the lairs weaken the boss by the quality of the trophy that wakes them
+    - The camp of the Long Echo with its first log opens with the Whisper, the last stand of its commander with Silence
+    - Whisper hallucinations at night far from the base, with a player setting
+    - A direction finder tells when its bearing runs alongside the others and never crosses them
 ---------------------------------------------------------------------------------------------------
 Version: 2.2.0
 Date: 2026-10-12
   Features:
-    - Nine wrecks of the Long Echo lie on rings around the spawn on Nexus, with a log for every boss. A signal detector shortcut points to the nearest unfound wreck, and every victory marks one on the map.
-    - The Codex of the signal shows the stages, the victories and the logs found.
-    - How to fight a boss is told only in its log, no longer in the beacon or technology descriptions.
-    - New thumbnail: the emblem of the signal with the nine trophies on its orbit.
+    - Nine wrecks of the Long Echo lie on rings around the spawn on Nexus, with a log for every boss
+    - A signal detector shortcut points to the nearest unfound wreck, and every victory marks one on the map
+    - The Codex of the signal shows the stages, the victories and the logs found
+    - How to fight a boss is told only in its log, no longer in the beacon or technology descriptions
+    - New thumbnail: the emblem of the signal with the nine trophies on its orbit
 ---------------------------------------------------------------------------------------------------
 Version: 2.1.0
 Date: 2026-10-12
   Features:
-    - Emblems for Whisper, Chorus, Convergence and Silence, icons for all nine trophies, a summon circle under a lit beacon and sparks on a feeding Storm Guardian.
-    - Sounds for the beacon, the countdown, the precursors, every boss and its mechanic, the victory and Silence.
-    - Music during a fight, and the Nexus music of TFMG Music when that mod is installed.
+    - Emblems for Whisper, Chorus, Convergence and Silence, icons for all nine trophies, a summon circle under a lit beacon and sparks on a feeding Storm Guardian
+    - Sounds for the beacon, the countdown, the precursors, every boss and its mechanic, the victory and Silence
+    - Music during a fight, and the Nexus music of TFMG Music when that mod is installed
   Mods optional:
     - TFMG Music (new)
 ---------------------------------------------------------------------------------------------------
 Version: 2.0.0
 Date: 2026-10-12
   Major Features:
-    - The signal of Nexus: stages Whisper, Chorus and Convergence, precursor waves during the countdown, a mechanic for every boss, a trophy from every boss, and the warp key that researches Silence and opens the routes of the warp drive.
+    - The signal of Nexus: stages Whisper, Chorus and Convergence, precursor waves during the countdown, a mechanic for every boss, a trophy from every boss, and the warp key that researches Silence and opens the routes of the warp drive
   Features:
-    - A boss health bar at the top of the screen shows what its mechanic is doing.
-    - Big Monsters keeps its random events unless the new map setting "Big Monsters only through the beacons" is on. Its bosses come from the side of the beacon.
-    - Icons for six trophies and the warp key.
+    - A boss health bar at the top of the screen shows what its mechanic is doing
+    - Big Monsters keeps its random events unless the new map setting "Big Monsters only through the beacons" is on
+    - Its bosses come from the side of the beacon
+    - Icons for six trophies and the warp key
   Balancing:
-    - Beacons cost 50/75/110 omega alloy and 2/3/5 advanced photon processors.
-    - The Arachnid Queen comes with two leviathans.
-    - The Storm Guardian has 3 000 000 health.
+    - Beacons cost 50/75/110 omega alloy and 2/3/5 advanced photon processors
+    - The Arachnid Queen comes with two leviathans
+    - The Storm Guardian has 3 000 000 health
   Locale:
-    - English and Russian rewritten: names, lore, tactics and messages.
+    - English and Russian rewritten: names, lore, tactics and messages
 ---------------------------------------------------------------------------------------------------
 Version: 1.0.0
 Date: 2026-10-09
   Features:
-    - Nine bosses in three circles on Nexus. Craft a summon beacon, light it on Nexus, defend it through the countdown and defeat the boss. Beating all three circles opens the warp drive.
+    - Nine bosses in three circles on Nexus
+    - Craft a summon beacon, light it on Nexus, defend it through the countdown and defeat the boss
+    - Beating all three circles opens the warp drive
   Locale:
-    - English and Russian.
+    - English and Russian
