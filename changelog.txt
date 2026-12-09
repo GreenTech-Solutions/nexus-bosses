@@ -1,9 +1,4 @@
 ---------------------------------------------------------------------------------------------------
-Version: 3.0.8
-Date: 2026-12-08
-  Info:
-    - The changelog is rewritten in plain words for players, and every version lists the mods it made required, optional, incompatible or removed.
----------------------------------------------------------------------------------------------------
 Version: 3.0.7
 Date: 2026-12-04
   Bugfixes:
@@ -71,8 +66,6 @@ Date: 2026-11-20
     - The relic works on 2.x saves, the Devourer keeps to its territory, and three bosses escalate as they should.
     - Codex tactics lines wrap inside the window, and the Last Commander bar names the reinforcement countdown.
     - The Watcher stops 30 tiles from every player building, not only from the one nearest the beacon, so a fight no longer ends in seconds when it walks into the battery.
-  Locale:
-    - In-game text states the facts of each fight.
   Info:
     - Saves of 2.x keep their progress and get the glyphs of their finds.
 ---------------------------------------------------------------------------------------------------
@@ -80,8 +73,6 @@ Version: 2.6.0
 Date: 2026-11-18
   Features:
     - Nexus plays TREMOR, ENTROPY and four interludes of TFMG Music.
-  Locale:
-    - Plain, factual text in the game and on the portal.
 ---------------------------------------------------------------------------------------------------
 Version: 2.5.6
 Date: 2026-11-13
@@ -130,7 +121,7 @@ Version: 2.4.0
 Date: 2026-10-12
   Features:
     - After Silence, a glyph lock waits at a vault ruin on Fulgora. Four obelisks light the code in order and a console takes it. Every three wrong codes give a hint, and a map setting skips the puzzle.
-    - The hatch leads down to the vault of the builders: five dark halls with the last log of the story, nine legendary trophies and the relic whose mining researches the Echo of the builders.
+    - Below the hatch is the vault of the builders: five dark halls, the last log, nine legendary trophies and a relic. Mining the relic researches Echo of the builders.
   Mods required:
     - TFMG Music (was optional)
 ---------------------------------------------------------------------------------------------------
