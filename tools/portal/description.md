@@ -4,7 +4,7 @@
 
 Nexus Bosses adds nine summonable bosses to Nexus, the last planet of [Nexus Extended Promethium Endgame](https://mods.factorio.com/mod/Nexus). Build your defenses around a summon beacon, hold off two waves of precursors while it counts down, then fight the boss on ground you prepared. One boss lays nests as it weakens. Another dives and comes up on the far side of the beacon. Marks on the ground warn you before attacks such as rocket strikes.
 
-The bosses come in three stages: Whisper, Chorus and Convergence. Beating all three bosses of a stage opens the next one, and opening Chorus and Convergence raises some of your weapon damage. After the last stage, find the vault of the builders. Its relic gives +10 % research productivity. With the default settings, the trophies of all nine bosses also make a warp key, and the warp drive reaches the Oort cloud and Sol only after you use it in the vault.
+The bosses come in three stages: Whisper, Chorus and Convergence. Beating all three bosses of a stage opens the next one, and opening Chorus and Convergence raises some of your weapon damage. After the last stage, find the vault of the builders. Its relic gives +10 % research productivity. With the default settings, the trophies of all nine bosses also make a warp key, and the warp drive reaches the Oort cloud and Sol only after you use it in the vault. With Krastorio 2 Spaced Out and without Razi Protocol, the warp drive opens these routes as before, see Compatibility.
 
 ## Before you install
 
