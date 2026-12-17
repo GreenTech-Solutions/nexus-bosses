@@ -1,24 +1,36 @@
 ![Devourer dives and resurfaces inside the rear battery](https://raw.githubusercontent.com/GreenTech-Solutions/nexus-bosses/master/tools/portal/images/00-fight.webp)
 
-Nine bosses can be summoned on Nexus, the last planet of [Nexus Extended Promethium Endgame](https://mods.factorio.com/mod/Nexus). Each one has a mechanic that your defense has to answer, and the fight shows it on the ground before it hits.
+## What it is
 
-## How it works
+Nexus Bosses adds nine bosses to Nexus, the last planet of [Nexus Extended Promethium Endgame](https://mods.factorio.com/mod/Nexus). You summon each one with a beacon and fight it next to your defenses. Every boss has a mechanic your defense has to answer, and the fight marks it on the ground before it hits.
 
-1. Craft a summon beacon for an unlocked boss and place it on Nexus.
-2. Keep a player of your force on Nexus while the countdown runs. Two waves of precursors attack the beacon. Picking it up cancels the summon; if it is destroyed, it is lost.
-3. If no defenses are within 600 tiles of the beacon for 60 seconds, the boss leaves and the beacon is lost. Otherwise, defeat the boss to claim its trophy. Defeat all three bosses in a stage to open the next one. Only one trial runs at a time.
+The bosses come in three stages: Whisper, Chorus and Convergence. Beating all three bosses of a stage opens the next one, and opening Chorus and Convergence raises some of your weapon damage. After the last stage, the vault of the builders holds a relic that adds research productivity. With the default settings, the trophies of all nine bosses also make a warp key, and the warp drive reaches the Oort cloud and Sol only after you use it in the vault.
 
-## The nine bosses
+## Before you install
 
-The exact numbers are in the Codex once the boss log is found.
+The first stage opens on Nexus. You research it by building a shield stabilizer there. If Nexus Threat is turned off in its startup settings, discovering Nexus is enough. You can add the mod to an existing save, and a stabilizer that already stands on Nexus counts.
+
+The mod changes Nexus and some of the required mods:
+
+- Nexus gets no ordinary enemies. When you add the mod to a save that already has enemies on Nexus, they are removed. Enemy evolution on Nexus stays near its maximum.
+- With "The trials gate the warp drive" on, the default, the warp drive no longer opens the routes to the Oort cloud and Sol. Silence opens them, and you research it with the warp key. The edge of the system and the shattered planet open by their own technologies, as before.
+- The random events of Big Monsters are off on every planet by default, and never happen on Nexus. Its attacks on rocket silos are off for good, and two of its worms no longer appear when the map is made. Its soldiers with atomic rockets are off by default.
+
+## How it plays
+
+Craft a summon beacon for an unlocked boss and place it on Nexus. The countdown runs only while a player of your force is on Nexus. Two waves of precursors come for the beacon during it, from the side the boss will come from. Pick the beacon up during the countdown to cancel the summon and keep it. If it is destroyed, it is lost.
+
+When the countdown ends, the beacon is used up and the boss arrives. Keep a living character or a defense such as a turret near the beacon. If the area stays undefended for a minute, the boss leaves and the trial is lost. Defeat the boss to claim its trophy. Only one trial runs at a time.
+
+The Codex of the signal describes the mechanics of each boss.
 
 ### Whisper
 
 | Boss | Mechanic | Weak to |
 | --- | --- | --- |
-| Arachnid Queen | Lays two nests at two thirds and one third of her health; the nests send warriors until destroyed. | Fire, Laser, Electric |
+| Arachnid Queen | Lays nests as her health drops. The nests send warriors and spitters until you destroy them or kill her. | Fire, Laser, Electric |
 | Watcher | While one of its drones lives, it marks a building and fires rockets at it. | Laser, Electric |
-| Rogue Spidertron | Marks the power pole with the most buildings around it, then disables everything in the circle with an EMP. | Poison |
+| Rogue Spidertron | Marks a power pole in a crowded part of your base, then disables the buildings in the circle for a while with an EMP. | Poison |
 
 ![Arachnid Queen at the wall with two nest marks](https://raw.githubusercontent.com/GreenTech-Solutions/nexus-bosses/master/tools/portal/images/03-queen.jpg)
 
@@ -26,8 +38,8 @@ The exact numbers are in the Codex once the boss log is found.
 
 | Boss | Mechanic | Weak to |
 | --- | --- | --- |
-| Twin Maws | While both maws live they heal each other; a fallen maw rises again unless the second one dies quickly. | Fire |
-| Colossus | One of six variants arrives, each with its own attack. | Depends on the variant |
+| Twin Maws | While both maws live they heal each other. A fallen maw rises again unless you kill the second one quickly. | Fire |
+| Colossus | One of six variants arrives, each with its own attack. The Codex names the next one. | Depends on the variant |
 | Plague Hulk | Spores follow its sortie squad and stop the turrets in a marked circle. | Impact, Acid, Poison, Explosion, Laser, Electric |
 
 ![Three Colossus variants: fire cluster, armour shield, electric shock](https://raw.githubusercontent.com/GreenTech-Solutions/nexus-bosses/master/tools/portal/images/06-colossus.jpg)
@@ -36,67 +48,78 @@ The exact numbers are in the Codex once the boss log is found.
 
 | Boss | Mechanic | Weak to |
 | --- | --- | --- |
-| Storm Guardian | Heals during a storm and calls lightning around itself; without a storm it calls its own. | Impact, Explosion |
-| Devourer | Dives at health thresholds and resurfaces beyond the beacon. | Acid |
-| Last Commander | Drops soldiers at marked spots, marks buildings for rocket strikes and fires an atomic rocket at the nearest turret. | None |
+| Storm Guardian | Heals during a storm and calls lightning around itself. Without a storm it calls its own. | Impact, Explosion |
+| Devourer | Dives as its health drops and resurfaces on the far side of the beacon. | Acid |
+| Last Commander | Drops soldiers at marked spots, marks buildings for rocket strikes and fires an atomic rocket at the nearest turret, or at the beacon's spot if no turret is in range. | None |
 
 ![Last Commander atomic rocket mark over the base](https://raw.githubusercontent.com/GreenTech-Solutions/nexus-bosses/master/tools/portal/images/10-last-commander.jpg)
 
 ![Devourer breaks through the wall](https://raw.githubusercontent.com/GreenTech-Solutions/nexus-bosses/master/tools/portal/images/01-devourer.jpg)
 
-## During the fight
+### During the fight
 
-The health bar shows the stage, the phase, the next attack with its countdown, and the weak and resistant damage types of the boss. The Colossus bar names the variant.
+The health bar shows the stage, the phase and the state of the fight. Once you find the boss's log, it also shows the damage types the boss is weak and resistant to. The Colossus bar names the variant. Each boss has its own arrival sound, and fight music plays while it lives.
 
 ![Health bars of the Queen, Rogue Spidertron and armoured Colossus](https://raw.githubusercontent.com/GreenTech-Solutions/nexus-bosses/master/tools/portal/images/11-health-bar.jpg)
 
-## Between the fights
+### Between the fights
 
-- **Expedition logs.** Wrecks contain boss logs. Finding a log opens its mechanic, weak and resistant damage types, and answer in the Codex. The signal detector points to the nearest unfound wreck; each victory marks another wreck on the map.
+Wrecks of an expedition hold boss logs. A log adds the expedition's entry, the boss's weak and resistant damage types and the answer to the Codex. The signal detector points to the nearest wreck you have not found, and a victory can mark another wreck on the map. The first log unlocks the direction finder.
 
-  ![Codex page of the Arachnid Queen](https://raw.githubusercontent.com/GreenTech-Solutions/nexus-bosses/master/tools/portal/images/02-codex.jpg)
+![Codex page of the Arachnid Queen](https://raw.githubusercontent.com/GreenTech-Solutions/nexus-bosses/master/tools/portal/images/02-codex.jpg)
 
-  ![Signal detector sector on the map](https://raw.githubusercontent.com/GreenTech-Solutions/nexus-bosses/master/tools/portal/images/13-search.jpg)
+![Signal detector sector on the map](https://raw.githubusercontent.com/GreenTech-Solutions/nexus-bosses/master/tools/portal/images/13-search.jpg)
 
-- **Lairs and guards.** Two direction finders set to the same boss narrow their bearings until the crossing marks its lair. On the first approach to an unfound wreck or found lair, precursors are alerted when a player comes within 40 tiles; a warning circle appears and the group emerges three seconds later. Each point triggers once. A lair fight increases the boss's main mechanic frequency and gives an extra trophy and loot.
-- **Pylons.** An uncommon-or-better trophy of the lair's boss repairs its pylon. The pylon weakens that boss's main mechanic by 25 %, 50 %, 75 % or 100 %, according to trophy quality. When it weakens a Last Commander lair fight at any quality, the atomic rocket is disabled.
+Set two direction finders to the same boss, apart from each other. Their bearings narrow until they cross at its lair. Precursors guard the wrecks and lairs. The first time you get close, a warning circle appears and they come out. To fight a boss in its lair, place its beacon at the lair. The lair makes the fight harder and brings one more precursor wave. The win gives an extra trophy and loot.
 
-  ![Last Commander in its lair under a repaired pylon](https://raw.githubusercontent.com/GreenTech-Solutions/nexus-bosses/master/tools/portal/images/12-lair-pylon.jpg)
+An uncommon or better trophy of the lair's boss repairs the pylon there and is used up. The pylon weakens that boss's main mechanic, more at a higher trophy quality. The lair then gives less loot, and its extra trophy has the pylon's quality. In the Last Commander's lair, a repaired pylon of any quality stops the atomic rocket.
 
-- **Vault.** The vault becomes available after all nine bosses are defeated. Exploration and fights reveal the four glyphs for its code. With the warp-drive gate enabled, place the warp key made from the nine trophies in the reliquary; it is consumed to research Silence, and the relic rises in the vault. The relic gives research productivity +10 %.
+![Last Commander in its lair under a repaired pylon](https://raw.githubusercontent.com/GreenTech-Solutions/nexus-bosses/master/tools/portal/images/12-lair-pylon.jpg)
 
-  ![Vault reliquary](https://raw.githubusercontent.com/GreenTech-Solutions/nexus-bosses/master/tools/portal/images/14-vault.jpg)
+During a Nexus Threat storm, ruins near you wake up, get a mark on the map, throw lightning around and drop charged shards. Craft them into a charged Storm Guardian beacon to cut its healing in storms.
 
-- **Hallucinations.** At night on Nexus, far from your buildings, a player may see a phantom or get a false alert: on average every 10 minutes in the Whisper and every 5 minutes in the Chorus and the Convergence. The player setting makes them rare or turns them off.
+After all nine bosses are defeated, the builders' vault is marked on the map. Exploring and fighting reveal the glyphs of its code, which you enter at the vault console. With the warp drive gated, place the warp key in the reliquary. It is used up to research Silence, and the relic of the builders rises in the vault. Without the gate, the relic is already there. Mine it to research the Echo of the builders, which adds research productivity.
 
-## FAQ
+![Vault reliquary](https://raw.githubusercontent.com/GreenTech-Solutions/nexus-bosses/master/tools/portal/images/14-vault.jpg)
 
-### Why is Big Monsters required?
-
-It supplies the prototypes copied for the Watcher, Rogue Spidertron, six Colossus variants and Last Commander. Nexus Bosses spawns and controls its own copies.
-
-### What does Nexus Bosses disable in Big Monsters?
-
-Big Monsters' random events are off by default. The map setting can enable them on other planets; Nexus is excluded either way. Big Monsters' attacks on rocket silos are disabled.
-
-### Summon beacons cost too much?
-
-The startup setting "Beacon cost multiplier" scales the omega alloy and the photon part of every beacon recipe: photon chips for the Whisper, photon processors for the Chorus, advanced photon processors for the Convergence. [Nexus Rebalanced](https://mods.factorio.com/mod/nexus-rebalanced) makes the photon electronics of Nexus cheaper, and the beacons with them.
-
-### When does the Last Commander's atomic rocket fire?
-
-When Nexus Bosses' `nexus-bosses-commander-nuke` setting is enabled (on by default), the rocket targets the nearest turret within 60 tiles of the Commander every 90 seconds, or the beacon if no turret is in range. In a lair fight, any repaired pylon that weakens the Commander disables it, regardless of trophy quality.
+At night on Nexus, far from your buildings, you may see a phantom or get a false alert. They come more often in the Chorus and the Convergence and stop when the story ends.
 
 ## Settings
 
-- Startup: boss health multiplier, beacon cost multiplier, whether trials gate the warp drive.
-- Map: countdown length, Big Monsters random events on other planets, skip the glyph puzzle, Last Commander atomic rocket (on by default).
-- Player: hallucinations (normal, rare, off).
+Startup settings:
+
+- "Boss health multiplier"
+- "Beacon cost multiplier" scales the omega alloy and photon parts in every beacon recipe: photon chips for the Whisper, photon processors for the Chorus, advanced photon processors for the Convergence. [Nexus Rebalanced](https://mods.factorio.com/mod/nexus-rebalanced) makes the photon electronics of Nexus cheaper, and the beacons with them.
+- "The trials gate the warp drive" is on by default. Turn it off and the warp drive opens its routes as without this mod, and there is no warp key.
+
+Map settings:
+
+- "Summon countdown (seconds)"
+- "Random events of Big Monsters" lets Big Monsters use its own settings on the planets it supports outside Nexus.
+- "Open the glyph lock without the puzzle" opens the vault as soon as it is marked.
+- "Last Commander atomic rocket" is on by default.
+
+Per player:
+
+- "Hallucinations of the Whisper" can be Normal, Rare or Off.
 
 Administrators can stop a stuck trial with `/nexus-bosses-abort`.
 
-## Sound
+## Compatibility
 
-Each boss has an arrival sound; five fight tracks play in turn during a trial, starting with a random one. Nexus and the vault use music from [TFMG: Music](https://mods.factorio.com/mod/TFMG-music), a required dependency. Clock-Interlude plays over the current music during phantom and false-alarm hallucinations.
+**Requires:** Space Age, [Nexus Extended Promethium Endgame](https://mods.factorio.com/mod/Nexus), [Nexus Threat](https://mods.factorio.com/mod/Nexus-Threat), [Big Monsters](https://mods.factorio.com/mod/Big-Monsters), [Toxic Biters](https://mods.factorio.com/mod/Toxic_biters), [Arachnids on normal enemy force](https://mods.factorio.com/mod/Arachnids_enemy), [Fulgoran enemies](https://mods.factorio.com/mod/Electric_flying_enemies), [TFMG Music](https://mods.factorio.com/mod/TFMG-music)
 
-Source and bug reports: [GreenTech-Solutions/nexus-bosses](https://github.com/GreenTech-Solutions/nexus-bosses). Asset sources are listed in [CREDITS.md](https://github.com/GreenTech-Solutions/nexus-bosses/blob/master/CREDITS.md).
+Most bosses are copies of creatures from the MFerrari mods, and the Devourer is a copy of the Space Age demolisher. The mod spawns and controls its own copies. The precursors are creatures from the same mods and the base game. Nexus Threat brings the storms. TFMG Music plays on Nexus and in the vault.
+
+## Bugs and feedback
+
+**GitHub:** [Source](https://github.com/GreenTech-Solutions/nexus-bosses) · [Issues](https://github.com/GreenTech-Solutions/nexus-bosses/issues)
+
+Bug reports and feedback are also welcome in the Discussion tab.
+
+## Credits
+
+- Karu_Kiruna for Nexus and Nexus Threat
+- MFerrari for Big Monsters and the enemy mods the bosses come from
+- oobanooba for TFMG Music
+- The sounds, music and icons come from many authors, listed with their licenses in [CREDITS.md](https://github.com/GreenTech-Solutions/nexus-bosses/blob/master/CREDITS.md)
