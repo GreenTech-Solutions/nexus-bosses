@@ -3,8 +3,9 @@
   "version": "3.0.9",
   "title": "Nexus Bosses",
   "author": "Alex Green",
+  "homepage": "https://github.com/GreenTech-Solutions/nexus-bosses",
   "factorio_version": "2.1",
-  "description": "Nine summonable bosses for Nexus (Nexus Extended Promethium Endgame). Light a summon beacon, defend it through the countdown, then defeat the boss and claim its trophy. With the warp-drive gate enabled, place the warp key made from all nine trophies in the vault reliquary to research Silence and raise the relic.",
+  "description": "Nine bosses to summon and fight on Nexus. Defend the summon beacon, answer each boss's mechanic and claim its trophy. By default, the trophies of all nine make a warp key that opens the warp drive routes to the Oort cloud and Sol.",
   "dependencies": [
     "base >= 2.1.0",
     "space-age >= 2.1.0",
