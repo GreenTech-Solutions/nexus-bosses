@@ -5,7 +5,7 @@
   "author": "Alex Green",
   "homepage": "https://github.com/GreenTech-Solutions/nexus-bosses",
   "factorio_version": "2.1",
-  "description": "Nine bosses to summon and fight on Nexus. Defend the summon beacon, answer each boss's mechanic and claim its trophy. By default, the trophies of all nine make a warp key that opens the warp drive routes to the Oort cloud and Sol.",
+  "description": "Nine bosses to summon and fight on Nexus. Defend the summon beacon through the countdown, then defeat the boss and claim its trophy. By default, a warp key made from all nine trophies opens the warp drive routes to the Oort cloud and Sol in the vault.",
   "dependencies": [
     "base >= 2.1.0",
     "space-age >= 2.1.0",

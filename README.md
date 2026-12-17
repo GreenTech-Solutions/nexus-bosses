@@ -63,8 +63,8 @@ The other fields of `get_state()` (`summon`, `expedition`, `bearing`, `guards`, 
 `ignore_player_presence`, `storm_weakened`) are for debugging and may change in any version.
 
 `open_codex(player_index, boss_id?)` opens the Codex of the signal for one player on the page of a boss: `boss_id` is
-one of the nine ids, `"expedition"` for the page of the expedition, or nil for the first boss. It changes no game state,
-but it is not read-only: it recreates the Codex window of that player and makes it `player.opened`, so the window the
+one of the nine ids, `"expedition"` for the page of the expedition, or nil for the first boss. Apart from choosing the force's next Colossus variant when that page opens and none is
+chosen yet, it changes no game state. It is not read-only either: it recreates the Codex window of that player and makes it `player.opened`, so the window the
 player had opened before gets `on_gui_closed`. Call it on a click of the player, not from a tick. A player that does not
 exist or an unknown `boss_id` raises an error before any window changes.
 
