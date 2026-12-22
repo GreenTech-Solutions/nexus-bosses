@@ -108,7 +108,7 @@ tools/test/run.sh -m /path/to/nexus-bosses
 
 Checks, the load test and releases run through [factorio-mod-tools](https://github.com/GreenTech-Solutions/factorio-mod-tools) (`.github/workflows/release.yml`). Run `factorio-mod-check` locally before a pull request. A pull request with a release-triggering commit needs a `changes/<name>.<type>` fragment or the `no-notes` label (details in the factorio-mod-tools README). The release workflow writes the version and `changelog.txt`, so do not edit them by hand.
 
-The portal page is `tools/portal/description.md`. `portal.yml`, started by hand (`gh workflow run portal.yml`), publishes it, then `tools/portal/images.sh` sets the gallery from `tools/portal/images/`.
+The mod portal page is set from `info.json` and `tools/portal/` on a push to `master` that changes them and after a release (`portal.yml`). The gallery is set on a push that changes it (`gallery.yml`).
 
 ## Credits
 

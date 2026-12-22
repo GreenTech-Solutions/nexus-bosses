@@ -1,8 +1,18 @@
 name: Portal details
 
-# Sets the mod portal page from tools/portal/: gh workflow run portal.yml
+# Sets the mod portal page from info.json and tools/portal/ through GreenTech-Solutions/factorio-mod-tools/portal.
+# Runs on a push that changes them and by hand: gh workflow run portal.yml [-f force=true]. After a release
+# release.yml sets the page in its release job.
 on:
+  push:
+    branches: [master]
+    paths: ['info.json', 'tools/portal/**']
   workflow_dispatch:
+    inputs:
+      force:
+        description: Send the details even when the portal page already matches
+        type: boolean
+        default: false
 
 permissions:
   contents: read
@@ -11,14 +21,14 @@ jobs:
   portal:
     name: portal
     runs-on: ubuntu-latest
+    concurrency:
+      group: portal
+      cancel-in-progress: false
     steps:
       - name: Checkout
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
       - name: Set the portal details
-        run: tools/portal/details.sh
-        env:
-          FACTORIO_TOKEN: ${{ secrets.FACTORIO_TOKEN }}
-      - name: Set the gallery
-        run: tools/portal/images.sh
-        env:
-          FACTORIO_TOKEN: ${{ secrets.FACTORIO_TOKEN }}
+        uses: GreenTech-Solutions/factorio-mod-tools/portal@v1
+        with:
+          mode: ${{ inputs.force && 'force' || 'if-changed' }}
+          factorio-token: ${{ secrets.FACTORIO_TOKEN }}
