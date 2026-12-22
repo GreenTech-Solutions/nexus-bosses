@@ -1,0 +1,54 @@
+name: Bug report
+description: Report a problem with Nexus Bosses.
+title: ""
+labels: [bug]
+body:
+  - type: textarea
+    id: what
+    attributes:
+      label: What happened?
+      description: Describe what happened and what you expected instead.
+    validations:
+      required: true
+  - type: textarea
+    id: steps
+    attributes:
+      label: Steps to reproduce
+      description: List the steps that reproduce the problem, if you know them.
+    validations:
+      required: false
+  - type: input
+    id: factorio
+    attributes:
+      label: Factorio version
+      description: You can find the version in the main menu.
+    validations:
+      required: true
+  - type: input
+    id: version
+    attributes:
+      label: Nexus Bosses version
+      description: Which version of Nexus Bosses are you using?
+    validations:
+      required: true
+  - type: textarea
+    id: mods
+    attributes:
+      label: Mod list
+      description: Paste the list or attach mod-list.json from the mods folder.
+    validations:
+      required: true
+  - type: textarea
+    id: log
+    attributes:
+      label: Factorio log
+      description: 'Attach factorio-current.log if you can. Windows: %appdata%\Factorio\factorio-current.log. macOS: ~/Library/Application Support/factorio/factorio-current.log. Linux: ~/.factorio/factorio-current.log.'
+    validations:
+      required: false
+  - type: textarea
+    id: save
+    attributes:
+      label: Save file
+      description: If the problem happens in a world, attach the save archive (.zip) from your Factorio saves folder.
+    validations:
+      required: false
