@@ -1,8 +1,8 @@
 -- Remote interface "nexus-bosses".
--- The public API for other mods is api_version(), get_state().defeated and open_codex(); its contract and the promise of
--- compatibility are in README.md, "Remote API". Do not change them without a major version and a new API_VERSION; new
--- fields and new optional arguments may come in any version. Everything else here is for tests and debugging and may
--- change in any version.
+-- The public API for other mods is api_version(), get_state().defeated, open_codex() and the event
+-- nexus-bosses-boss-defeated; its contract and the promise of compatibility are in README.md, "Remote API". Do not change
+-- them without a major version and a new API_VERSION; new fields and new optional arguments may come in any version.
+-- Everything else here is for tests and debugging and may change in any version.
 --   api_version()                      the version of the public API: API_VERSION
 --   get_state()                        plain mod state, including the active summon, victories and guard warnings
 --   set_ignore_player_presence(bool)   the countdown runs without a player on Nexus (a headless test has none)
@@ -124,9 +124,10 @@ remote.add_interface("nexus-bosses", {
     if not force then
       error("nexus-bosses.defeat: no such force")
     end
-    progress.mark_defeated(force, boss_id)
-    progress.sync_unlocks(force, false)
-    vault.sync(force)
+    progress.record_victory(force, boss_id, function()
+      progress.sync_unlocks(force, false)
+      vault.sync(force)
+    end)
   end,
   close_reliquary = function(player_index)
     local player = assert(game.get_player(player_index), "nexus-bosses.close_reliquary: no such player")

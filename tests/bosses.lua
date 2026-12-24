@@ -148,6 +148,10 @@ describe("reworked bosses", function()
     helpers.nexus()
   end)
 
+  after_each(function()
+    script.on_event(cfg.BOSS_DEFEATED_EVENT, nil)
+  end)
+
   test("the Watcher strike damages a nearby player building", function()
     local surface = helpers.nexus()
     helpers.light("watcher", { 0, 0 })
@@ -1194,6 +1198,21 @@ describe("reworked bosses", function()
 
   test("killing both Twin Maws within five seconds wins the trial", function()
     local surface = helpers.nexus()
+    local player_progress = storage.progress.player
+    if player_progress then
+      player_progress.defeated["twin-maws"] = nil
+    end
+    local event_count = 0
+    ---@type {defeated: {player: table<string, boolean>}, summon: table|nil}|nil
+    local event_state
+    ---@param event NbBossDefeatedEvent
+    local function on_boss_defeated(event)
+      event_count = event_count + 1
+      assert(event.force_name == "player" and event.boss_id == "twin-maws",
+        "the Twin Maws event has the wrong force or boss")
+      event_state = remote.call("nexus-bosses", "get_state") --[[@as {defeated: {player: table<string, boolean>}, summon: table|nil}|nil]]
+    end
+    script.on_event(cfg.BOSS_DEFEATED_EVENT, on_boss_defeated)
     helpers.light("twin-maws", { 0, 0 })
     local first_kill_tick = 0
     local killed_both = false
@@ -1219,6 +1238,9 @@ describe("reworked bosses", function()
         local state = remote.call("nexus-bosses", "get_state") --[[@as {defeated: table<string, table<string, boolean>>}|nil]]
         assert(state and state.defeated.player["twin-maws"] == true,
           "defeating both Twin Maws did not record a victory")
+        assert(event_count == 1, "the Twin Maws fight did not raise exactly one event")
+        assert(event_state and event_state.defeated.player["twin-maws"] == true and event_state.summon == nil,
+          "get_state inside the Twin Maws event did not show the finished victory")
         done()
         return false
       end

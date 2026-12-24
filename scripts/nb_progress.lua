@@ -132,14 +132,20 @@ function M.sync_unlocks(force, announce)
   end
 end
 
+---Records a victory, lets the caller settle it and then tells the other mods. The event of the public API is raised
+---last, when nothing of the victory is left to do, and only for the first victory of the force over this boss.
 ---@param force LuaForce
 ---@param boss_id string
----@return boolean true for the first victory over this boss
-function M.mark_defeated(force, boss_id)
-  local record = record_of(force.name)
+---@param settle fun(first: boolean) what follows the victory: the end of the summon, the trophy, the unlocks
+function M.record_victory(force, boss_id, settle)
+  local force_index, force_name = force.index, force.name
+  local record = record_of(force_name)
   local first = not record.defeated[boss_id]
   record.defeated[boss_id] = true
-  return first
+  settle(first)
+  if first then
+    script.raise_event(cfg.BOSS_DEFEATED_EVENT, { force_index = force_index, force_name = force_name, boss_id = boss_id })
+  end
 end
 
 ---@param force LuaForce

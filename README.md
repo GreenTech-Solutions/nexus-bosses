@@ -39,11 +39,11 @@ Console command `/nexus-bosses-abort` (administrators) stops a stuck trial.
 
 ## Remote API
 
-Remote interface `nexus-bosses` (`scripts/nb_interface.lua`). Other mods may rely on the three functions below. The other
-functions are for tests and debugging and may change in any version: `set_ignore_player_presence`, `set_countdown`,
-`abort_summon`, `migrate`, `forget_migration`, `get_pending_data`, `set_tracked_health`, `set_next_colossus`, `find_log`,
-`resist`, `toggle_detector`, `find_lair`, `set_finder`, `wake_ruin`, `find_story`, `defeat`, `close_reliquary`,
-`repair_pylon` and `hallucinate`.
+Remote interface `nexus-bosses` (`scripts/nb_interface.lua`). Other mods may rely on the three functions below and the
+event described here. The other functions are for tests and debugging and may change in any version:
+`set_ignore_player_presence`, `set_countdown`, `abort_summon`, `migrate`, `forget_migration`, `get_pending_data`,
+`set_tracked_health`, `set_next_colossus`, `find_log`, `resist`, `toggle_detector`, `find_lair`, `set_finder`,
+`wake_ruin`, `find_story`, `defeat`, `close_reliquary`, `repair_pylon` and `hallucinate`.
 
 | Call | Since | Returns | Side effects |
 | --- | --- | --- | --- |
@@ -62,6 +62,17 @@ functions are for tests and debugging and may change in any version: `set_ignore
 The other fields of `get_state()` (`summon`, `expedition`, `bearing`, `guards`, `storms`, `story`, `vault`,
 `ignore_player_presence`, `storm_weakened`) are for debugging and may change in any version.
 
+The custom event `nexus-bosses-boss-defeated` is raised when a force defeats a boss for the first time:
+`script.on_event("nexus-bosses-boss-defeated", handler)`. Its fields are `force_index`, `force_name` and `boss_id`.
+
+- It is raised after the mod has finished with the victory: `get_state().defeated` already holds it and the fight is over,
+  so the handler may light a new beacon.
+- Its order with other events of the same tick is not fixed, and neither is the tick: the mod notices a victory up to a
+  second after the last part of the boss dies. To learn that a stage opened, listen to `on_research_finished`.
+- Since 3.1.0. A repeated victory and a merge of two forces do not raise it.
+- Older versions do not have the event, and `script.on_event` fails on an unknown name. Require a version that has it, or
+  check `prototypes.custom_event["nexus-bosses-boss-defeated"]` first.
+
 `open_codex(player_index, boss_id?)` opens the Codex of the signal for one player on the page of a boss: `boss_id` is
 one of the nine ids, `"expedition"` for the page of the expedition, or nil for the first boss. Apart from choosing the force's next Colossus variant when that page opens and none is
 chosen yet, it changes no game state. It is not read-only either: it recreates the Codex window of that player and makes it `player.opened`, so the window the
@@ -75,8 +86,8 @@ and `nexus-silence`. `nexus-signal-bearing` researches the bearings.
 
 Compatibility. Until the next major version of the mod:
 
-- the names, arguments and meaning of the public part stay as they are: the three functions, `defeated`, the boss ids,
-  their locale keys and the technology names above.
+- the names, arguments and meaning of the public part stay as they are: the three functions, the event
+  `nexus-bosses-boss-defeated`, `defeated`, the boss ids, their locale keys and the technology names above.
 - new fields of `get_state()`, new optional arguments and new functions may come in any version: read only what you
   need and ignore the rest.
 - a change that breaks the public part comes only with a major version and a new `api_version()`.
