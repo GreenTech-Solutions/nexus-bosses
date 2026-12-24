@@ -106,7 +106,7 @@ function M.sweep_names()
 end
 
 ---Removes Big Monsters' monsters of these prototypes from every surface where it may not make them (Nexus keeps its
----own: the bosses of the beacons and its worms).
+---own: the bosses of the beacons and its worms). Sweeping every surface on a large save takes over 100 ms.
 ---@param names string[]
 ---@return integer removed
 function M.sweep(names)
@@ -165,23 +165,80 @@ local function notify()
   end
 end
 
----Every second: the enemy force counts its entities of each prototype at no cost, so only the prototypes whose count
----has grown are looked for on the surfaces (looking for all of them costs about 60 ms on a large Nauvis).
+local EVENTS_CHECK_TICKS = 10 * 60
+
+---Whether all monsters of these prototypes stand where they may: on Nexus or on an allowed surface.
+---@param names string[] not empty
+---@return boolean
+local function all_in_place(names)
+  local total = 0
+  local enemy = game.forces.enemy
+  for _, name in ipairs(names) do
+    total = total + enemy.get_entity_count(name)
+  end
+  if total == 0 then
+    return true
+  end
+
+  local remaining = total
+  local nexus = util.nexus()
+  if nexus then
+    remaining = remaining - nexus.count_entities_filtered({ force = "enemy", name = names })
+  end
+  if remaining <= 0 then
+    return true
+  end
+  if events_off() then
+    return false
+  end
+
+  for _, surface in pairs(game.surfaces) do
+    if M.allowed_surface(surface.name) then
+      remaining = remaining - surface.count_entities_filtered({ force = "enemy", name = names })
+      if remaining <= 0 then
+        return true
+      end
+    end
+  end
+  return false
+end
+
+---Every second, the enemy force gives the total monster count almost for free. Growth can still be a monster on Nexus,
+---so check Nexus first. Counting monsters on a surface costs about as much as searching it and grows with its chunks;
+---when events are on, allowed surfaces are checked at most every ten seconds.
 function M.on_second()
   local counts = storage.bm_counts or {}
   storage.bm_counts = counts
   local enemy = game.forces.enemy
-  local grown = {}
+  local grown = storage.bm_grown
   for _, name in ipairs(M.sweep_names()) do
     local count = enemy.get_entity_count(name)
     if count > (counts[name] or 0) then
-      grown[#grown + 1] = name
+      grown = grown or {}
+      storage.bm_grown = grown
+      grown[name] = true
     end
     counts[name] = count
   end
-  if M.sweep(grown) > 0 then
-    for _, name in ipairs(grown) do
-      counts[name] = enemy.get_entity_count(name)
+
+  if grown and next(grown) and (events_off() or game.tick >= (storage.bm_next_check or 0)) then
+    local names = {}
+    for _, name in ipairs(M.sweep_names()) do
+      if grown[name] then
+        names[#names + 1] = name
+      end
+    end
+    storage.bm_grown = nil
+    if events_off() then
+      storage.bm_next_check = nil
+    else
+      storage.bm_next_check = game.tick + EVENTS_CHECK_TICKS
+    end
+
+    if #names > 0 and not all_in_place(names) and M.sweep(names) > 0 then
+      for _, name in ipairs(names) do
+        counts[name] = enemy.get_entity_count(name)
+      end
     end
   end
   notify()
