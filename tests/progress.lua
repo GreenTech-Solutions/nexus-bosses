@@ -28,17 +28,25 @@ describe("first-victory event", function()
   test("the first victory raises one event after settlement and records its fields", function()
     local force = test_force("first")
     local settled = false
+    local settled_when_raised = false
     local event_count = 0
+    local event_force_index
+    local event_force_name
+    local event_boss_id
+    ---@type {ok: boolean, state: {defeated: table<string, table<string, boolean>>}|nil}
+    local event_snapshot = { ok = false, state = nil }
     ---@param event NbBossDefeatedEvent
     local function on_boss_defeated(event)
       event_count = event_count + 1
-      assert(event.force_index == force.index, "the event has the wrong force index")
-      assert(event.force_name == force.name, "the event has the wrong force name")
-      assert(event.boss_id == "arachnid-queen", "the event has the wrong boss id")
-      assert(settled, "the event was raised before victory settlement")
-      local state = remote.call("nexus-bosses", "get_state") --[[@as {defeated: table<string, table<string, boolean>>}|nil]]
-      assert(state and state.defeated[force.name] and state.defeated[force.name]["arachnid-queen"],
-        "the event handler could not see the recorded victory")
+      event_force_index = event.force_index
+      event_force_name = event.force_name
+      event_boss_id = event.boss_id
+      settled_when_raised = settled
+      local ok, state = pcall(function()
+        return remote.call("nexus-bosses", "get_state")
+      end)
+      event_snapshot.ok = ok
+      event_snapshot.state = state
     end
     script.on_event(cfg.BOSS_DEFEATED_EVENT, on_boss_defeated)
 
@@ -48,6 +56,14 @@ describe("first-victory event", function()
     end)
 
     assert(event_count == 1, "the first victory did not raise exactly one event")
+    assert(event_force_index == force.index, "the event has the wrong force index")
+    assert(event_force_name == force.name, "the event has the wrong force name")
+    assert(event_boss_id == "arachnid-queen", "the event has the wrong boss id")
+    assert(settled_when_raised, "the event was raised before victory settlement")
+    assert(event_snapshot.ok, "get_state failed in the event handler")
+    assert(event_snapshot.state and event_snapshot.state.defeated[force.name]
+      and event_snapshot.state.defeated[force.name]["arachnid-queen"],
+      "the event handler could not see the recorded victory")
   end)
 
   test("a repeated victory does not raise an event and settles as a repeat", function()
@@ -75,34 +91,46 @@ describe("first-victory event", function()
     progress.record_victory(first_force, "rogue-spidertron", function() end)
 
     local event_count = 0
+    local event_force_index
+    local event_force_name
+    local event_boss_id
     ---@param event NbBossDefeatedEvent
     local function on_boss_defeated(event)
       event_count = event_count + 1
-      assert(event.force_index == other_force.index, "the other force's event has the wrong force index")
-      assert(event.force_name == other_force.name, "the other force's event has the wrong force name")
-      assert(event.boss_id == "rogue-spidertron", "the other force's event has the wrong boss id")
+      event_force_index = event.force_index
+      event_force_name = event.force_name
+      event_boss_id = event.boss_id
     end
     script.on_event(cfg.BOSS_DEFEATED_EVENT, on_boss_defeated)
     progress.record_victory(other_force, "rogue-spidertron", function() end)
 
     assert(event_count == 1, "the other force did not raise its own event")
+    assert(event_force_index == other_force.index, "the other force's event has the wrong force index")
+    assert(event_force_name == other_force.name, "the other force's event has the wrong force name")
+    assert(event_boss_id == "rogue-spidertron", "the other force's event has the wrong boss id")
   end)
 
   test("the remote defeat call raises one event", function()
     local force = test_force("remote")
     local event_count = 0
+    local event_force_index
+    local event_force_name
+    local event_boss_id
     ---@param event NbBossDefeatedEvent
     local function on_boss_defeated(event)
       event_count = event_count + 1
-      assert(event.force_index == force.index and event.force_name == force.name,
-        "the remote defeat event has the wrong force")
-      assert(event.boss_id == "colossus", "the remote defeat event has the wrong boss id")
+      event_force_index = event.force_index
+      event_force_name = event.force_name
+      event_boss_id = event.boss_id
     end
     script.on_event(cfg.BOSS_DEFEATED_EVENT, on_boss_defeated)
 
     remote.call("nexus-bosses", "defeat", force.name, "colossus")
 
     assert(event_count == 1, "the remote defeat call did not raise exactly one event")
+    assert(event_force_index == force.index and event_force_name == force.name,
+      "the remote defeat event has the wrong force")
+    assert(event_boss_id == "colossus", "the remote defeat event has the wrong boss id")
   end)
 
   test("the third first-circle defeat raises its event after researching the reward", function()
@@ -113,13 +141,12 @@ describe("first-victory event", function()
     reward.researched = false
     local third_boss = circle.bosses[3]
     local event_count = 0
+    local reward_researched_when_raised = false
     ---@param event NbBossDefeatedEvent
     local function on_boss_defeated(event)
       event_count = event_count + 1
       if event.boss_id == third_boss then
-        -- This ordering is what razi relies on; it is not a public API guarantee.
-        assert(reward.researched,
-          "the reward technology was not researched before the third defeat event")
+        reward_researched_when_raised = reward.researched
       end
     end
     script.on_event(cfg.BOSS_DEFEATED_EVENT, on_boss_defeated)
@@ -129,6 +156,8 @@ describe("first-victory event", function()
     end
 
     assert(event_count == #circle.bosses, "the first-circle defeats did not each raise one event")
+    -- This ordering is what razi relies on; it is not a public API guarantee.
+    assert(reward_researched_when_raised, "the reward technology was not researched before the third defeat event")
   end)
 
   test("merging forces carries a victory without raising an event", function()
