@@ -453,27 +453,28 @@ end
 ---@param surface LuaSurface
 local function victory(summon, force, surface)
   local boss = summon.boss
-  local first = progress.mark_defeated(force, boss)
-  local module = module_of(summon)
-  if module and module.on_victory then
-    module.on_victory(summon)
-  end
-  cleanup(summon, force)
-  util.say(force, { first and "nexus-bosses.msg-boss-defeated" or "nexus-bosses.msg-boss-defeated-again", boss_name(boss) },
-    util.COLORS.good)
-  util.play(force, "victory")
-  progress.drop_trophy(force, surface, boss, summon.last_position or summon.position)
-  if summon.lair then
-    bearing.lair_victory(force, surface, boss, summon.last_position or summon.position, summon.weaken or 0)
-    vault.earn(force, "lair")
-  end
-  expedition.reveal_next(force, summon.last_position or summon.position)
-  if boss == "storm-guardian" then
-    progress.storm_guardian_fell(force)
-  end
-  progress.sync_unlocks(force, true)
-  story.sync(force)
-  vault.sync(force)
+  progress.record_victory(force, boss, function(first)
+    local module = module_of(summon)
+    if module and module.on_victory then
+      module.on_victory(summon)
+    end
+    cleanup(summon, force)
+    util.say(force, { first and "nexus-bosses.msg-boss-defeated" or "nexus-bosses.msg-boss-defeated-again", boss_name(boss) },
+      util.COLORS.good)
+    util.play(force, "victory")
+    progress.drop_trophy(force, surface, boss, summon.last_position or summon.position)
+    if summon.lair then
+      bearing.lair_victory(force, surface, boss, summon.last_position or summon.position, summon.weaken or 0)
+      vault.earn(force, "lair")
+    end
+    expedition.reveal_next(force, summon.last_position or summon.position)
+    if boss == "storm-guardian" then
+      progress.storm_guardian_fell(force)
+    end
+    progress.sync_unlocks(force, true)
+    story.sync(force)
+    vault.sync(force)
+  end)
 end
 
 -- The boss appears ----------------------------------------------------------------------------------------------------

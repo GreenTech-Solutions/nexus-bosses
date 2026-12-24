@@ -249,6 +249,6 @@ end)
 if script.active_mods["factorio-test"] then
   require("__factorio-test__/init")({
     "tests.harness", "tests.fight", "tests.telegraph", "tests.bosses", "tests.search", "tests.big_monsters",
-    "tests.whisper", "tests.defeat", "tests.lair", "tests.migration", "tests.vault", "tests.duration", -- Duration researches every technology, so these tests run last.
+    "tests.whisper", "tests.defeat", "tests.lair", "tests.migration", "tests.vault", "tests.progress", "tests.duration", -- Duration researches every technology, so these tests run last.
   })
 end

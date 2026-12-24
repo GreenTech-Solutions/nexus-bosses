@@ -148,6 +148,10 @@ describe("reworked bosses", function()
     helpers.nexus()
   end)
 
+  after_each(function()
+    script.on_event(cfg.BOSS_DEFEATED_EVENT, nil)
+  end)
+
   test("the Watcher strike damages a nearby player building", function()
     local surface = helpers.nexus()
     helpers.light("watcher", { 0, 0 })
@@ -1194,6 +1198,32 @@ describe("reworked bosses", function()
 
   test("killing both Twin Maws within five seconds wins the trial", function()
     local surface = helpers.nexus()
+    local player_progress = storage.progress.player
+    if player_progress then
+      player_progress.defeated["twin-maws"] = nil
+    end
+    local event_count = 0
+    local event_force_name
+    local event_boss_id
+    ---@type {state_ok: boolean, state: {defeated: {player: table<string, boolean>}, summon: table|nil}|nil, light_ok: boolean, light_result: any}
+    local event_snapshot = { state_ok = false, state = nil, light_ok = false, light_result = nil }
+    ---@param event NbBossDefeatedEvent
+    local function on_boss_defeated(event)
+      event_count = event_count + 1
+      event_force_name = event.force_name
+      event_boss_id = event.boss_id
+      local state_ok, state = pcall(function()
+        return remote.call("nexus-bosses", "get_state")
+      end)
+      event_snapshot.state_ok = state_ok
+      event_snapshot.state = state
+      local light_ok, light_beacon = pcall(function()
+        return helpers.light("watcher", { 0, 0 })
+      end)
+      event_snapshot.light_ok = light_ok
+      event_snapshot.light_result = light_beacon
+    end
+    script.on_event(cfg.BOSS_DEFEATED_EVENT, on_boss_defeated)
     helpers.light("twin-maws", { 0, 0 })
     local first_kill_tick = 0
     local killed_both = false
@@ -1215,10 +1245,22 @@ describe("reworked bosses", function()
         assert(entity, "the acid maw entity is missing")
         entity.die()
         killed_both = true
-      elseif killed_both and not summon then
+      elseif killed_both and event_count > 0 then
         local state = remote.call("nexus-bosses", "get_state") --[[@as {defeated: table<string, table<string, boolean>>}|nil]]
         assert(state and state.defeated.player["twin-maws"] == true,
           "defeating both Twin Maws did not record a victory")
+        assert(event_force_name == "player" and event_boss_id == "twin-maws",
+          "the Twin Maws event has the wrong force or boss")
+        assert(event_count == 1, "the Twin Maws fight did not raise exactly one event")
+        assert(event_snapshot.state_ok, "get_state failed inside the Twin Maws event")
+        assert(event_snapshot.state and event_snapshot.state.defeated.player["twin-maws"] == true
+          and event_snapshot.state.summon == nil,
+          "get_state inside the Twin Maws event did not show the finished victory")
+        assert(event_snapshot.light_ok and event_snapshot.light_result and event_snapshot.light_result.valid,
+          "the event handler could not light a new beacon")
+        local active = helpers.active()
+        assert(active and active.boss == "watcher", "the event handler did not start the Watcher summon")
+        helpers.reset()
         done()
         return false
       end

@@ -215,7 +215,7 @@ describe("expedition search", function()
     storage.progress[force_name] = { defeated = {} }
     storage.expedition.logs[force_name] = {}
     storage.expedition.marked[force_name] = {}
-    progress.mark_defeated(force, QUEEN)
+    progress.record_victory(force, QUEEN, function() end)
     for _, boss_id in ipairs(cfg.ORDER) do
       if boss_id ~= QUEEN and boss_id ~= "watcher" then
         expedition.find_log(force_name, boss_id)

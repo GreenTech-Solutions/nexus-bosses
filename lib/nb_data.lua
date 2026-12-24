@@ -19,6 +19,11 @@
 ---@field circle integer
 ---@field slot integer
 
+---@class NbBossDefeatedEvent: EventData
+---@field force_index uint
+---@field force_name string
+---@field boss_id string
+
 local M = {}
 
 M.PLANET = "nexus"
@@ -75,6 +80,8 @@ M.SHORTCUT_CODEX = "nexus-bosses-codex"
 -- Bearings: direction finders point at the lair of a boss; a beacon lit in it gives more at the victory
 M.BEARING_TECH = "nexus-signal-bearing"
 M.FINDER = "nexus-bosses-direction-finder"
+-- The custom event of the public API: a force defeated a boss for the first time.
+M.BOSS_DEFEATED_EVENT = "nexus-bosses-boss-defeated"
 M.LAIR_RINGS = { { 250, 450 }, { 450, 700 }, { 700, 1000 } }
 M.LAIR_RADIUS = 30
 M.LAIR_REMAINS_PREFIX = "nexus-bosses-lair-remains-"
