@@ -65,13 +65,15 @@ The other fields of `get_state()` (`summon`, `expedition`, `bearing`, `guards`, 
 The custom event `nexus-bosses-boss-defeated` is raised when a force defeats a boss for the first time:
 `script.on_event("nexus-bosses-boss-defeated", handler)`. Its fields are `force_index`, `force_name` and `boss_id`.
 
-- It is raised after the mod has finished with the victory: `get_state().defeated` already holds it and the fight is over,
-  so the handler may light a new beacon.
+- It is raised after the mod has finished with the victory: `get_state().defeated` already holds it. A victory in a fight
+  has closed its summon by then, so the handler may light a new beacon.
 - Its order with other events of the same tick is not fixed, and neither is the tick: the mod notices a victory up to a
   second after the last part of the boss dies. To learn that a stage opened, listen to `on_research_finished`.
 - Since 3.1.0. A repeated victory and a merge of two forces do not raise it.
-- Older versions do not have the event, and `script.on_event` fails on an unknown name. Require a version that has it, or
-  check `prototypes.custom_event["nexus-bosses-boss-defeated"]` first.
+- Without the mod, or with an older version of it, the event does not exist and `script.on_event` fails on the unknown
+  name. Require a version that has it, or check `prototypes.custom_event["nexus-bosses-boss-defeated"]` first.
+- Victories from before your mod subscribed do not raise it: read them from `get_state().defeated` in `on_init` and
+  `on_configuration_changed`.
 
 `open_codex(player_index, boss_id?)` opens the Codex of the signal for one player on the page of a boss: `boss_id` is
 one of the nine ids, `"expedition"` for the page of the expedition, or nil for the first boss. Apart from choosing the force's next Colossus variant when that page opens and none is
@@ -88,8 +90,8 @@ Compatibility. Until the next major version of the mod:
 
 - the names, arguments and meaning of the public part stay as they are: the three functions, the event
   `nexus-bosses-boss-defeated`, `defeated`, the boss ids, their locale keys and the technology names above.
-- new fields of `get_state()`, new optional arguments and new functions may come in any version: read only what you
-  need and ignore the rest.
+- new fields of `get_state()` and of the event, new optional arguments and new functions may come in any version: read
+  only what you need and ignore the rest.
 - a change that breaks the public part comes only with a major version and a new `api_version()`.
 
 Check that the interface and the function exist before the call (`remote.interfaces["nexus-bosses"]`), and wrap the call
