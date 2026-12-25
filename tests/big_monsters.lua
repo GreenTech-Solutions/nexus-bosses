@@ -14,7 +14,6 @@ local EVENTS_SETTING = "nexus-bosses-big-monsters-random-events"
 local test_units = {}
 ---@type string
 local original_events
----@type boolean
 ---@type (fun(name: string): boolean)?
 local original_allowed_surface
 ---@type (fun(names: string[]): integer)?
@@ -50,15 +49,17 @@ end
 
 ---@param surface LuaSurface
 ---@param force string
+---@param name string|nil
 ---@return LuaEntity
-local function unit_on(surface, force)
+local function unit_on(surface, force, name)
+  name = name or TEST_UNIT
   prepare_surface(surface)
-  local position = surface.find_non_colliding_position(TEST_UNIT, { 300, 300 }, 60, 2)
-  assert(position, "no place for " .. TEST_UNIT .. " on " .. surface.name)
-  local entity = surface.create_entity({ name = TEST_UNIT, position = position, force = force })
-  assert(entity, "could not create " .. TEST_UNIT .. " on " .. surface.name)
-  assert(entity.surface.name == surface.name, TEST_UNIT .. " was created on the wrong surface")
-  assert(entity.force.name == force, TEST_UNIT .. " was created for the wrong force")
+  local position = surface.find_non_colliding_position(name, { 300, 300 }, 60, 2)
+  assert(position, "no place for " .. name .. " on " .. surface.name)
+  local entity = surface.create_entity({ name = name, position = position, force = force })
+  assert(entity, "could not create " .. name .. " on " .. surface.name)
+  assert(entity.surface.name == surface.name, name .. " was created on the wrong surface")
+  assert(entity.force.name == force, name .. " was created for the wrong force")
   test_units[#test_units + 1] = entity
   return entity
 end
@@ -100,13 +101,12 @@ local function spawner_on_nauvis()
   assert(position, "no place for a bm-spawner on Nauvis")
   local entity = surface.create_entity({ name = "bm-spawner", position = position, force = "enemy" })
   assert(entity, "could not create a bm-spawner on Nauvis")
+  test_units[#test_units + 1] = entity
   return entity
 end
 
 describe("Big Monsters off the planets", function()
   before_each(function()
-    storage.bm_removed_pending = nil
-    storage.bm_removed_notified = nil
     original_events = settings.global[EVENTS_SETTING].value --[[@as string]]
     if original_events ~= "off" then
       set_setting(EVENTS_SETTING, "off")
@@ -115,6 +115,7 @@ describe("Big Monsters off the planets", function()
     test_units = {}
     original_sweep = nil
     original_nexus = nil
+    original_allowed_surface = nil
     sweep_calls = 0
     local nexus = helpers.nexus()
     local nauvis = game.surfaces.nauvis
@@ -125,6 +126,8 @@ describe("Big Monsters off the planets", function()
     prepare_surface(forbidden)
     prepare_surface(fulgora)
 
+    storage.bm_removed_pending = nil
+    storage.bm_removed_notified = nil
     storage.bm_grown = nil
     storage.bm_next_check = nil
     local counts = {}
@@ -149,9 +152,7 @@ describe("Big Monsters off the planets", function()
       original_nexus = nil
     end
     if original_allowed_surface then
-      ---@diagnostic disable-next-line: assign-type-mismatch
       bm.allowed_surface = original_allowed_surface
-      ---@diagnostic disable-next-line: assign-type-mismatch
       original_allowed_surface = nil
     end
     set_setting(EVENTS_SETTING, original_events)
@@ -290,6 +291,58 @@ describe("Big Monsters off the planets", function()
     assert(storage.bm_next_check == game.tick + 600, "the next check was not rescheduled")
   end)
 
+  test("different forbidden prototypes accumulate until the scheduled check", function()
+    set_setting(EVENTS_SETTING, "on")
+    local forbidden = existing_surface(FORBIDDEN_SURFACE)
+    storage.bm_next_check = game.tick + 600
+    track_sweeps()
+    local first = unit_on(forbidden, "enemy")
+    bm.on_second()
+    local second = unit_on(forbidden, "enemy", "bm_fake_human_machine_gunner_4")
+    bm.on_second()
+    assert_on(first, forbidden, "the first forbidden unit before the check")
+    assert_on(second, forbidden, "the second forbidden unit before the check")
+    assert_sweeps(0)
+    assert(storage.bm_grown and storage.bm_grown[TEST_UNIT], "the first prototype was not retained")
+    assert(storage.bm_grown["bm_fake_human_machine_gunner_4"], "the second prototype was not retained")
+
+    storage.bm_next_check = game.tick
+    bm.on_second()
+    assert(not first.valid, "the first forbidden unit was not removed")
+    assert(not second.valid, "the second forbidden unit was not removed")
+    assert_sweeps(1)
+  end)
+
+  test("a Nexus increase avoids checking allowed surfaces", function()
+    set_setting(EVENTS_SETTING, "on")
+    assert(game.forces.enemy.get_entity_count(TEST_UNIT) == 0, "the test prototype already exists")
+    local nexus = helpers.nexus()
+    local entity = unit_on(nexus, "enemy")
+    local allowed_calls = 0
+    local actual_allowed_surface = bm.allowed_surface
+    original_allowed_surface = actual_allowed_surface
+    ---@param name string
+    ---@return boolean
+    bm.allowed_surface = function(name)
+      allowed_calls = allowed_calls + 1
+      return actual_allowed_surface(name)
+    end
+    track_sweeps()
+    allowed_calls = 0
+    bm.on_second()
+    assert_on(entity, nexus, "the Nexus unit")
+    assert_sweeps(0)
+    assert(allowed_calls == 0, "allowed surfaces were checked despite the Nexus count explaining the increase")
+  end)
+
+  test("an obsolete grown prototype is discarded without a sweep", function()
+    storage.bm_grown = { ["nexus-bosses-gone-prototype"] = true }
+    track_sweeps()
+    bm.on_second()
+    assert(storage.bm_grown == nil, "the obsolete grown prototype was not cleared")
+    assert_sweeps(0)
+  end)
+
   test("a failed sweep does not repeat without a new increase", function()
     local forbidden = existing_surface(FORBIDDEN_SURFACE)
     local stray = unit_on(forbidden, "enemy")
@@ -323,10 +376,10 @@ describe("Big Monsters off the planets", function()
 
   test("Fulgora can be allowed without changing Big Monsters settings", function()
     set_setting(EVENTS_SETTING, "on")
-    ---@diagnostic disable-next-line: assign-type-mismatch
     original_allowed_surface = bm.allowed_surface
     local actual_allowed_surface = original_allowed_surface
-    ---@diagnostic disable-next-line: assign-type-mismatch
+    ---@param name string
+    ---@return boolean
     bm.allowed_surface = function(name)
       return name == "fulgora" or actual_allowed_surface(name)
     end

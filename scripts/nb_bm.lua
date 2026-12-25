@@ -204,8 +204,8 @@ local function all_in_place(names)
 end
 
 ---Every second, the enemy force gives the total monster count almost for free. Growth can still be a monster on Nexus,
----so check Nexus first. Counting monsters on a surface costs about as much as searching it and grows with its chunks;
----when events are on, allowed surfaces are checked at most every ten seconds.
+---so check Nexus first. Counting monsters on a surface costs about as much as searching it and grows with its chunks.
+---When events are on, the whole check, the sweep included, runs at most every ten seconds.
 function M.on_second()
   local counts = storage.bm_counts or {}
   storage.bm_counts = counts
