@@ -1,4 +1,10 @@
 ---------------------------------------------------------------------------------------------------
+Version: 3.1.1
+Date: 2026-12-25
+  Bugfixes:
+    - Fixed a stutter on large saves each time the Last Commander's troops arrive
+    - Reduced the stutter on large saves when random events of Big Monsters are on
+---------------------------------------------------------------------------------------------------
 Version: 3.1.0
 Date: 2026-12-24
   Features:
