@@ -57,3 +57,15 @@ jobs:
         with:
           github-token: ${{ secrets.GITHUB_TOKEN }}
           factorio-token: ${{ secrets.FACTORIO_TOKEN }}
+      - name: Find the release tag
+        id: tag
+        continue-on-error: true
+        run: |
+          git fetch --tags
+          echo "tag=$(git tag --points-at HEAD --list 'v*' | head -n 1)" >> "$GITHUB_OUTPUT"
+      - name: Update the portal page after a release
+        if: steps.tag.outputs.tag != ''
+        continue-on-error: true
+        uses: GreenTech-Solutions/factorio-mod-tools/portal@v1
+        with:
+          factorio-token: ${{ secrets.FACTORIO_TOKEN }}

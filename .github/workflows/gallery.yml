@@ -1,0 +1,27 @@
+name: Portal gallery
+
+# Sets the gallery of the mod portal page with tools/portal/images.sh on a push that changes it and by hand:
+# gh workflow run gallery.yml
+on:
+  push:
+    branches: [master]
+    paths: ['tools/portal/images/**', 'tools/portal/images.*']
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  gallery:
+    name: gallery
+    runs-on: ubuntu-latest
+    concurrency:
+      group: gallery
+      cancel-in-progress: false
+    steps:
+      - name: Checkout
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - name: Set the gallery
+        run: tools/portal/images.sh
+        env:
+          FACTORIO_TOKEN: ${{ secrets.FACTORIO_TOKEN }}
