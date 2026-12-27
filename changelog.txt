@@ -1,4 +1,29 @@
 ---------------------------------------------------------------------------------------------------
+Version: 3.1.2
+Date: 2026-12-27
+  Bugfixes:
+    - Fixed that the Plague Hulk's spores did not reach the turrets
+    - Fixed that only one of the Twin Maws arrived near dense buildings
+    - Fixed that a strong hit healed the Colossus under its shell
+    - Fixed that merging forces ended the current fight
+    - Fixed that merging forces lost found lairs, lair wins and repaired pylons
+    - Reduced the stutter of boss strikes near large bases
+    - Fixed that the commander's badge did not work from the map view
+    - Fixed that the commander's badge was spent when all glyphs were already open
+    - Fixed that the camp, the vault and the pylon did not return after the Nexus was created again
+    - Fixed that items that did not fit into the inventory after closing the pylon did not drop next to it
+    - Fixed that the pylon returned armor without its equipment and blueprints without their contents
+    - Fixed that only the first force could open the vault console
+    - Fixed that the vault console did not appear among dense buildings
+    - Fixed that the vault did not appear after merging forces that beat all nine bosses together
+    - Fixed that the message about all nine bosses could show more than once
+    - Fixed that the Whisper did not work in a spidertron and near ruins
+    - Fixed that a long Codex page did not fit the screen
+  Locale:
+    - The beacon tells that a living character also counts as defence
+    - Corrected the Codex numbers for the Devourer, Twin Maws, Arachnid Queen and Last Commander
+    - The atomic rocket setting tells what the rocket targets and what stops it
+---------------------------------------------------------------------------------------------------
 Version: 3.1.1
 Date: 2026-12-25
   Bugfixes:
