@@ -1,0 +1,3 @@
+Fixed that the camp, the vault and the pylon did not return after the Nexus was created again
+Fixed that items that did not fit into the inventory after closing the pylon did not drop next to it
+Fixed that the pylon returned armor without its equipment and blueprints without their contents

@@ -17,6 +17,8 @@ local NAME = "nexus_bosses_codex"
 local CLOSE = "nexus_bosses_codex_close"
 local BOSS = "nexus_bosses_codex_boss_"
 local PAGE_WIDTH = 440
+local VARIANT_WIDTH = 140 -- a column of the table of the Colossus
+local FRAME_HEIGHT = 90 -- the title bar and the paddings around the page
 
 ---@param player LuaPlayer
 ---@return LuaGuiElement|nil
@@ -62,6 +64,10 @@ local function add_tactics(page, boss_id, force_name)
       variants.add({ type = "label", caption = { "", marks, { "entity-name." .. entity } } })
       variants.add({ type = "label", caption = resistance.list_caption(weak) })
       variants.add({ type = "label", caption = { "nexus-bosses.colossus-attack-" .. variant.id } })
+    end
+    for _, cell in ipairs(variants.children) do
+      cell.style.single_line = false
+      cell.style.maximal_width = VARIANT_WIDTH
     end
   else
     local spec = cfg.BOSSES[boss_id]
@@ -210,7 +216,11 @@ function M.open(player, selected)
   local page = body.add({ type = "frame", name = "page", direction = "vertical", style = "inside_shallow_frame_with_padding" })
   page.style.width = PAGE_WIDTH + 24
   page.style.vertically_stretchable = true
-  fill_page(page, force_name, selected)
+  -- a high interface scale leaves less room than a long page needs
+  local content = page.add({ type = "scroll-pane", name = "content", horizontal_scroll_policy = "never" })
+  content.style.maximal_height = math.max(200,
+    math.floor(player.display_resolution.height / player.display_scale) - FRAME_HEIGHT)
+  fill_page(content, force_name, selected)
 
   frame.force_auto_center()
   player.opened = frame

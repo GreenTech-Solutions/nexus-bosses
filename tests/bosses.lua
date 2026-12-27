@@ -475,12 +475,13 @@ describe("reworked bosses", function()
     end)
   end)
 
-  test("the Plague Hulk's spores disable and restore a turret in the marked circle", function()
+  test("the Plague Hulk's spores go with their unit, and the turret they reach wakes up again", function()
     local surface = helpers.nexus()
     helpers.light("plague-hulk", { 0, 0 })
     helpers.defend()
     local approach_turret
     local turret
+    local spores_at
     local disabled_at
     local sortie_units = {}
     local spores_record = false
@@ -501,27 +502,36 @@ describe("reworked bosses", function()
       if not approach_turret then
         local boss = helpers.tracked(summon, "boss")
         assert(boss and boss.position, "the Plague Hulk position is missing from the summon snapshot")
-        approach_turret = player_entity_at(surface, "gun-turret",
-          { x = boss.position.x + 20, y = boss.position.y })
+        -- farther than the trigger distance: the sortie is seen on its way, not next to the turret
+        local wanted = { x = boss.position.x + 60, y = boss.position.y }
+        util.ensure_generated(surface, wanted)
+        approach_turret = player_entity_at(surface, "gun-turret", wanted)
         approach_turret.destructible = false
+        approach_turret.last_user = game.get_player(1)
       elseif not turret then
         local spore = helpers.pending(summon, "spores")
         if spore then
+          -- the marked unit runs on to the turret while the circle fills
           local pending_data = remote.call("nexus-bosses", "get_pending_data")
           ---@cast pending_data {kind: string, at: integer, data: {position: MapPosition}}[]
           for _, entry in ipairs(pending_data) do
             if entry.kind == "spores" and entry.at == spore.at then
-              turret = player_entity_at(surface, "gun-turret", entry.data.position, 4)
-              turret.destructible = false
+              local units = surface.find_entities_filtered({ type = "unit", force = "enemy",
+                position = entry.data.position, radius = 4 })
+              assert(#units > 0, "there was no unit in the marked circle")
+              for index, unit in ipairs(units) do
+                unit.teleport({ x = approach_turret.position.x + 4, y = approach_turret.position.y + index })
+              end
+              turret = approach_turret
+              spores_at = entry.at
               break
             end
-          end
-          if not turret then
-            error("the Plague Hulk spore warning had no position")
           end
         end
       elseif turret and turret.valid and not disabled_at and turret.disabled_by_script then
         disabled_at = game.tick
+      elseif not disabled_at and spores_at and game.tick > spores_at + 60 then
+        error("the spores stayed where their unit was marked")
       elseif disabled_at and game.tick >= disabled_at + 15 * 60 + 20 then
         ---@cast turret LuaEntity
         assert(turret.valid and not turret.disabled_by_script,
@@ -532,6 +542,43 @@ describe("reworked bosses", function()
         error(string.format("the Plague Hulk spore test timed out: sortie_units_120=%s sortie_units_240=%s spores_record=%s %s",
           tostring(sortie_units[120]), tostring(sortie_units[240]), tostring(spores_record),
           helpers.describe_summon(summon)))
+      end
+    end)
+  end)
+
+  test("the Plague Hulk's spores are gone with the marked unit", function()
+    local surface = helpers.nexus()
+    helpers.light("plague-hulk", { 0, 0 })
+    helpers.defend()
+    local approach_turret
+    local near_turret
+    local spores_at
+    helpers.on_active((2 * 120 + 30) * 60, function(summon)
+      if not approach_turret then
+        local boss = helpers.tracked(summon, "boss")
+        assert(boss and boss.position, "the Plague Hulk position is missing from the summon snapshot")
+        local wanted = { x = boss.position.x + 60, y = boss.position.y }
+        util.ensure_generated(surface, wanted)
+        approach_turret = player_entity_at(surface, "gun-turret", wanted)
+        approach_turret.destructible = false
+        approach_turret.last_user = game.get_player(1)
+      elseif not spores_at then
+        local pending_data = remote.call("nexus-bosses", "get_pending_data")
+        ---@cast pending_data {kind: string, at: integer, data: {position: MapPosition}}[]
+        for _, entry in ipairs(pending_data) do
+          if entry.kind == "spores" then
+            for _, unit in ipairs(surface.find_entities_filtered({ type = "unit", force = "enemy",
+              position = entry.data.position, radius = 30 })) do
+              unit.die()
+            end
+            near_turret = player_entity_at(surface, "gun-turret", entry.data.position)
+            near_turret.destructible = false
+            spores_at = entry.at
+          end
+        end
+      elseif near_turret and game.tick > spores_at + 60 then
+        assert(near_turret.valid and not near_turret.disabled_by_script, "the spores came without their unit")
+        return true
       end
     end)
   end)
@@ -786,6 +833,14 @@ describe("reworked bosses", function()
         local after_overkill = boss_entity.health
         assert(after_overkill and math.abs(after_overkill - health_before) <= 1,
           "overkill damage increased or reduced health under the shell")
+
+        boss_entity.health = 5000
+        boss_entity.damage(100, "player", nonweak_type)
+        boss_entity.damage(3000000, "player", nonweak_type)
+        local after_low_overkill = boss_entity.health
+        assert(after_low_overkill and math.abs(after_low_overkill - 5000) <= 1,
+          "a hit larger than the health left healed the Colossus under its shell")
+        boss_entity.health = health_before
 
         local resistance_entry = boss_entity.prototype.resistances and boss_entity.prototype.resistances[weak_type]
         local share = resistance_entry and resistance_entry.percent or 0
@@ -1137,6 +1192,37 @@ describe("reworked bosses", function()
       if ticks_since_active >= 700 then
         error("the Twin Maws mutual healing test timed out")
       end
+    end)
+  end)
+
+  test("both Twin Maws come when buildings cover the side of one of them", function()
+    local surface = helpers.nexus()
+    helpers.light("twin-maws", { 0, 0 })
+    local countdown = helpers.active()
+    assert(countdown and countdown.angle and countdown.beacon_position, "the Twin Maws summon has no direction")
+    local center = util.offset(countdown.beacon_position, countdown.angle + 0.35, 55)
+    util.ensure_generated(surface, center)
+    local chests = {}
+    for x = -34, 34 do
+      for y = -34, 34 do
+        local position = { x = center.x + x, y = center.y + y }
+        if x * x + y * y <= 34 * 34 and surface.can_place_entity({ name = "steel-chest", position = position }) then
+          chests[#chests + 1] = surface.create_entity({ name = "steel-chest", position = position, force = "player" })
+        end
+      end
+    end
+    after_test(function()
+      for _, chest in ipairs(chests) do
+        if chest.valid then
+          chest.destroy()
+        end
+      end
+    end)
+    helpers.on_active(700, function(summon)
+      assert(helpers.tracked(summon, "boss", "nexus-maw-fire"), "the fire maw did not come")
+      assert(helpers.tracked(summon, "boss", "nexus-maw-acid"), "the acid maw did not come")
+      remote.call("nexus-bosses", "abort_summon", true)
+      return true
     end)
   end)
 

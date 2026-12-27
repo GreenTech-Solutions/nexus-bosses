@@ -124,6 +124,57 @@ describe("pylon and lair mechanics", function()
       "the pylon lair victory did not increase the win count")
   end)
 
+  test("the pylon gives back an armor with its equipment", function()
+    local player = assert(game.get_player(1), "the first test player is missing")
+    remote.call("nexus-bosses", "find_lair", "player", "watcher")
+    local pylon = storage.bearing.pylons["watcher"] --[[@as LuaEntity]]
+    local slot = assert(pylon.get_inventory(defines.inventory.chest), "the pylon has no slot")[1]
+    slot.set_stack({ name = "power-armor", count = 1 })
+    assert(slot.grid, "the armor has no grid").put({ name = "battery-equipment" })
+    bearing.on_pylon_closed(player, pylon)
+    assert(not slot.valid_for_read, "the pylon kept the armor")
+
+    local returned = {}
+    for _, inventory in pairs({ player.get_main_inventory(), player.get_inventory(defines.inventory.character_armor) }) do
+      for index = 1, #inventory do
+        returned[#returned + 1] = inventory[index]
+      end
+    end
+    for _, entity in ipairs(pylon.surface.find_entities_filtered({ position = pylon.position, radius = 16, type = "item-entity" })) do
+      returned[#returned + 1] = entity.stack
+    end
+    local equipment
+    for _, stack in ipairs(returned) do
+      if stack.valid_for_read and stack.name == "power-armor" then
+        equipment = stack.grid and stack.grid.count("battery-equipment")
+        stack.clear()
+      end
+    end
+    assert(equipment == 1, "the armor came back without its equipment")
+  end)
+
+  test("a merged force hands over its lairs, wins and pylons", function()
+    local force = game.forces.player
+    local source = game.create_force("lair-merge-source")
+    local better, worse = "devourer", "twin-maws"
+    remote.call("nexus-bosses", "find_lair", source.name, better)
+    bearing.repair_pylon(force, better, "uncommon")
+    bearing.repair_pylon(source, better, "rare")
+    bearing.repair_pylon(force, worse, "epic")
+    bearing.repair_pylon(source, worse, "rare")
+    local wins_before = bearing.wins_of(force.name, better)
+    bearing.lair_victory(source, helpers.nexus(), better, { x = 80, y = -80 }, 0)
+
+    bearing.on_forces_merged(source.name, force)
+    assert(bearing.is_found(force.name, better), "the found lair was lost")
+    assert(bearing.wins_of(force.name, better) == wins_before + 1, "the lair win was lost")
+    assert(bearing.pylon_quality(force.name, better) == "rare", "the better pylon was lost")
+    assert(bearing.pylon_quality(force.name, worse) == "epic", "a worse pylon replaced a better one")
+    assert(not bearing.is_found(source.name, better) and not bearing.pylon_quality(source.name, better),
+      "the merged force kept its records")
+    game.merge_forces(source, force)
+  end)
+
   test("a lair victory without a pylon upgrades the trophy and drops a full recipe", function()
     local surface = helpers.nexus()
     local force = game.forces.player

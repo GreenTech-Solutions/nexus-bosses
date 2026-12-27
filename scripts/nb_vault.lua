@@ -121,6 +121,23 @@ local function ensure_relic(surface)
   return nil
 end
 
+---The console south of the ruin.
+---@param surface LuaSurface
+local function place_console(surface)
+  local v = storage.vault
+  local wanted = { x = v.position.x, y = v.position.y + 15 }
+  local spot = surface.find_non_colliding_position(cfg.CONSOLE, wanted, 8, 0.5)
+    or surface.find_non_colliding_position(cfg.CONSOLE, wanted, 40, 1) or wanted
+  -- neutral, as the obelisks: the vault is marked for every force that finishes the Convergence
+  local console = surface.create_entity({ name = cfg.CONSOLE, position = spot, force = "neutral",
+    preserve_ghosts_and_corpses = true })
+  if console then
+    console.destructible = false
+    console.minable_flag = false
+    v.console = console
+  end
+end
+
 function M.init()
   storage.vault = storage.vault or {}
   local v = storage.vault
@@ -129,6 +146,14 @@ function M.init()
   v.attempts = v.attempts or {}
   v.earned = v.earned or {}
   v.revealed = v.revealed or {}
+  if v.ruin and not v.ruin.valid then
+    v.marked = {} -- before 3.1.2 the lock did not return with a Nexus created again
+  end
+  if v.console and v.console.valid then
+    v.console.force = "neutral" -- it was made for the force "player" only
+  elseif v.position and v.ruin and v.ruin.valid then
+    place_console(v.ruin.surface) -- before 3.1.2 there was no console if buildings stood close to the ruin
+  end
   local surface = vault_surface()
   if surface then
     ensure_relic(surface)
@@ -253,13 +278,7 @@ local function build_lock(surface)
         surface = surface, x_scale = 1.6, y_scale = 1.6, tint = { r = 0.55, g = 0.5, b = 0.65, a = 0.8 } })
     end
   end
-  local spot = surface.find_non_colliding_position(cfg.CONSOLE, { x = x, y = y + 15 }, 8, 0.5)
-  local console = spot and surface.create_entity({ name = cfg.CONSOLE, position = spot, force = "player" })
-  if console then
-    console.destructible = false
-    console.minable_flag = false
-    v.console = console
-  end
+  place_console(surface)
 end
 
 ---The hatch next to the console, once the lock is open.
@@ -319,6 +338,9 @@ function M.sync(force)
     return
   end
   v.marked[force.name] = true
+  if v.open then
+    raise_hatch(surface) -- the lock was opened on a surface that is gone
+  end
   local x, y = util.xy(v.position)
   force.chart(surface, { { x - 40, y - 40 }, { x + 40, y + 40 } })
   force.add_chart_tag(surface, { position = v.position, icon = { type = "virtual", name = glyph(v.code[1]) } })
@@ -333,6 +355,12 @@ function M.sync_all()
   for _, force in pairs(game.forces) do
     M.sync(force)
   end
+end
+
+---Nexus is created, for the first time or again after its surface was deleted together with the lock on it.
+function M.on_nexus_created()
+  storage.vault.marked = {}
+  M.sync_all()
 end
 
 ---The glyphs set in the console: {[glyph index] = value}.
@@ -646,16 +674,29 @@ end
 ---A player opened the console: a commander's badge earns one glyph.
 ---@param player LuaPlayer
 function M.on_console_opened(player)
-  local inventory = player.get_main_inventory()
-  if not inventory or inventory.get_item_count(cfg.BADGE) == 0 then
+  local character = player.character
+  -- in the map view the player has no inventory of their own, the character still has
+  local inventory = player.get_main_inventory() or character and character.get_main_inventory()
+  local hand = player.cursor_stack
+  if not (hand and hand.valid_for_read and hand.name == cfg.BADGE) then
+    hand = nil
+  end
+  if not hand and (not inventory or inventory.get_item_count(cfg.BADGE) == 0) then
     return
   end
   local force = player.force --[[@as LuaForce]]
-  local earned = storage.vault.earned[force.name]
+  local v = storage.vault
+  local earned = v.earned[force.name]
   if earned and earned.badge then
     return
   end
-  if inventory.remove({ name = cfg.BADGE, count = 1 }) == 0 then
+  -- nothing left to reveal: the badge stays with the player
+  if v.open or table_size(v.revealed[force.name] or {}) >= cfg.CODE_LENGTH then
+    return
+  end
+  if hand then
+    hand.clear()
+  elseif not inventory or inventory.remove({ name = cfg.BADGE, count = 1 }) == 0 then
     return
   end
   M.earn(force, "badge")

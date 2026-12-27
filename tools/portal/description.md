@@ -65,7 +65,7 @@ The health bar shows the stage, the phase and the state of the fight. Once you f
 
 ### Between the fights
 
-Wrecks of an expedition hold boss logs. A log adds the expedition's entry, the boss's weak and resistant damage types (for the Colossus, the weak types of each variant) and the answer to the Codex. The Signal detector shortcut points to the nearest wreck you have not found, and a victory can mark another wreck on the map. The map marks an expedition camp after Whisper. Opening it gives the first log and unlocks the direction finder.
+Wrecks of an expedition hold boss logs. A log adds the expedition's entry, the boss's weak and resistant damage types (for the Colossus, the weak types of each variant) and the answer to the Codex. The Signal detector shortcut points to the nearest wreck you have not found, and a victory can mark another wreck on the map. The map marks an expedition camp as soon as Whisper is researched. Opening it gives the first log and unlocks the direction finder.
 
 ![Codex page of the Arachnid Queen](https://raw.githubusercontent.com/GreenTech-Solutions/nexus-bosses/master/tools/portal/images/02-codex.jpg)
 

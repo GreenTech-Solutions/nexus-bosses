@@ -24,6 +24,13 @@ function M.init()
   s.places = s.places or {}
   s.marked = s.marked or {}
   s.found = s.found or {}
+  for key, spot in pairs(s.places) do
+    if not spot.entity.valid then -- before 3.1.2 a place did not return with a Nexus created again
+      for _, marked in pairs(s.marked) do
+        marked[key] = nil
+      end
+    end
+  end
 end
 
 ---@param force_name string
@@ -164,6 +171,12 @@ function M.sync_all()
   for _, force in pairs(game.forces) do
     M.sync(force)
   end
+end
+
+---Nexus is created, for the first time or again after its surface was deleted together with the places on it.
+function M.on_nexus_created()
+  storage.story.marked = {}
+  M.sync_all()
 end
 
 ---@param entity LuaEntity
