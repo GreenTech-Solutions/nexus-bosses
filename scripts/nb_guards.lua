@@ -176,6 +176,17 @@ function M.on_second()
 end
 
 ---Plain data for the remote interface.
+---The guards that are about to emerge attack the players of the merged force.
+---@param source_name string
+---@param destination LuaForce
+function M.on_forces_merged(source_name, destination)
+  for _, entry in ipairs(storage.guards.pending) do
+    if entry.force_name == source_name then
+      entry.force_name = destination.name
+    end
+  end
+end
+
 ---@return table
 function M.snapshot()
   local done = {}

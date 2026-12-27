@@ -87,6 +87,9 @@ local function pick_ruin(surface)
       end
     end
   end
+  if #candidates == 0 then
+    return nil
+  end
   return candidates[math.random(#candidates)]
 end
 

@@ -168,6 +168,7 @@ script.on_event(defines.events.on_forces_merged, function(event)
   progress.on_forces_merged(event.source_name, event.destination)
   bearing.on_forces_merged(event.source_name, event.destination)
   summon.on_forces_merged(event.source_name, event.destination)
+  guards.on_forces_merged(event.source_name, event.destination)
   vault.sync(event.destination) -- the two forces may have finished the Convergence only together
 end)
 
@@ -252,6 +253,6 @@ end)
 if script.active_mods["factorio-test"] then
   require("__factorio-test__/init")({
     "tests.harness", "tests.fight", "tests.telegraph", "tests.bosses", "tests.search", "tests.big_monsters",
-    "tests.whisper", "tests.defeat", "tests.lair", "tests.migration", "tests.vault", "tests.progress", "tests.duration", -- Duration researches every technology, so these tests run last.
+    "tests.whisper", "tests.defeat", "tests.lair", "tests.migration", "tests.vault", "tests.progress", "tests.regressions", "tests.duration", -- Duration researches every technology, so these tests run last.
   })
 end
