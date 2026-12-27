@@ -1,4 +1,10 @@
 ---------------------------------------------------------------------------------------------------
+Version: 3.1.3
+Date: 2026-12-27
+  Bugfixes:
+    - Fixed that the guards of a lair did not go for the players when forces merged after the warning
+    - Fixed a crash during a storm on the Nexus when there were few ruins on the charted map near the players
+---------------------------------------------------------------------------------------------------
 Version: 3.1.2
 Date: 2026-12-27
   Bugfixes:
