@@ -238,6 +238,7 @@ function M.on_pending(summon, surface, _force, entry)
       until_tick = game.tick + SHIELD_SECONDS * 60,
       absorbed = 0,
       limit = 0.05 * boss.entity.max_health,
+      health = boss.entity.health,
     }
     state.shield_render = telegraph.ring(summon, surface, boss.entity, 8, SHIELD_SECONDS * 60)
   elseif entry.kind == "colossus-mother" then
@@ -279,7 +280,13 @@ function M.on_damaged(summon, event)
     return
   end
   if entity.valid and entity.health then
-    entity.health = entity.health + amount
+    if event.final_health > 0 then
+      entity.health = entity.health + amount
+    else
+      -- the hit was larger than the health that was left: giving all of it back would heal the boss
+      entity.health = math.min(amount, shield.health or amount)
+    end
+    shield.health = entity.health
   end
 
   local weak = resistance.of(record.name --[[@as string]])

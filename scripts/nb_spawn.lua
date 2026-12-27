@@ -13,6 +13,8 @@ M.REDISPATCH_SECONDS = 45
 local PRECURSOR_MIN = 90
 local PRECURSOR_MAX = 120
 local ATTACK_RADIUS = 45
+-- M.nearest_target looks near first: a boss above a large base has thousands of buildings in its full radius
+local NEAR_RADII = { 8, 16, 32 }
 
 ---All player targets matching the requested filters.
 ---@param surface LuaSurface
@@ -55,6 +57,11 @@ end
 ---@param filter table|nil
 ---@return LuaEntity|nil
 function M.nearest_target(surface, summon, position, radius, filter)
+  for _, near in ipairs(NEAR_RADII) do
+    if near >= radius then break end
+    local candidates = M.targets(surface, summon, position, near, filter)
+    if #candidates > 0 then return surface.get_closest(position, candidates) end
+  end
   local candidates = M.targets(surface, summon, position, radius, filter)
   return #candidates > 0 and surface.get_closest(position, candidates) or nil
 end

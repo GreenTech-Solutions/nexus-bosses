@@ -90,8 +90,9 @@ script.on_event(defines.events.on_surface_created, function(event)
   local surface = game.get_surface(event.surface_index)
   if surface and surface.name == cfg.PLANET then
     expedition.spawn_open_stages()
-    story.sync_all()
-    vault.sync_all()
+    bearing.init() -- a found lair gets its pylon back if Nexus was deleted
+    story.on_nexus_created()
+    vault.on_nexus_created()
   end
 end)
 
@@ -165,7 +166,9 @@ end)
 
 script.on_event(defines.events.on_forces_merged, function(event)
   progress.on_forces_merged(event.source_name, event.destination)
+  bearing.on_forces_merged(event.source_name, event.destination)
   summon.on_forces_merged(event.source_name, event.destination)
+  vault.sync(event.destination) -- the two forces may have finished the Convergence only together
 end)
 
 script.on_nth_tick(60, function(event)

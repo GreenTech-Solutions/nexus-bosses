@@ -471,7 +471,7 @@ local function victory(summon, force, surface)
     if boss == "storm-guardian" then
       progress.storm_guardian_fell(force)
     end
-    progress.sync_unlocks(force, true)
+    progress.sync_unlocks(force, first)
     story.sync(force)
     vault.sync(force)
   end)
@@ -917,6 +917,10 @@ function M.on_forces_merged(source_name, destination)
     storage.next_angle[destination.name] = next(target) and target or nil
   end
   storage.next_angle[source_name] = nil
+  local summon = storage.summon
+  if summon and summon.force == source_name then
+    summon.force = destination.name
+  end
   local colossus = OWN.colossus.module
   if colossus.on_forces_merged then
     colossus.on_forces_merged(source_name, destination)

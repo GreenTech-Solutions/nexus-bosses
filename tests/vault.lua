@@ -53,6 +53,19 @@ describe("vault finale", function()
     state = remote.call("nexus-bosses", "get_state")
     assert(state and state.vault.position ~= nil,
       "the vault was not marked after all three Convergence bosses were defeated")
+    assert(storage.vault.console and storage.vault.console.valid, "the vault has no console")
+    assert(storage.vault.console.force.name == "neutral", "the console belongs to one team")
+    storage.vault.console.destroy()
+    vault.init()
+    local restored = storage.vault.console --[[@as LuaEntity|nil]]
+    assert(restored and restored.valid, "a vault saved without a console did not get one")
+    -- a save of an older version whose Nexus was deleted and created again: marked, but nothing stands
+    restored.destroy()
+    storage.vault.ruin.destroy()
+    vault.init()
+    vault.sync_all()
+    local returned = storage.vault.console --[[@as LuaEntity|nil]]
+    assert(storage.vault.ruin.valid and returned and returned.valid, "a lost vault did not return")
     assert(storage.vault.earned[force.name].camp, "finding the camp did not earn its glyph")
     assert(storage.vault.earned[force.name].lair, "the pre-vault lair glyph was not kept")
     assert(storage.vault.revealed[force.name][1], "the pre-vault lair glyph was not revealed with the lock")
@@ -98,6 +111,33 @@ describe("vault finale", function()
         error("the relic was not placed without the Silence gate")
       end
     end
+  end)
+
+  test("the badge works from the hand and is kept when the lock is open", function()
+    local player = assert(game.get_player(1), "the first test player is missing")
+    local force = player.force --[[@as LuaForce]]
+    local hand = assert(player.cursor_stack, "the test player has no hand")
+    local v = storage.vault
+    local old = { code = v.code, open = v.open, earned = v.earned[force.name], revealed = v.revealed[force.name],
+      attempts = v.attempts[force.name] }
+    after_test(function()
+      v.code, v.open = old.code, old.open
+      v.earned[force.name], v.revealed[force.name] = old.earned, old.revealed
+      v.attempts[force.name] = old.attempts
+      hand.clear()
+    end)
+    v.code = { 1, 2, 3, 4 }
+    v.earned[force.name], v.revealed[force.name], v.attempts[force.name] = nil, nil, nil
+
+    v.open = true
+    hand.set_stack({ name = cfg.BADGE, count = 1 })
+    vault.on_console_opened(player)
+    assert(hand.valid_for_read, "the badge was spent on an open lock")
+
+    v.open = nil
+    vault.on_console_opened(player)
+    assert(hand.count == 0, "the badge in the hand was not used")
+    assert(count_entries(v.revealed[force.name]) == 1, "the badge did not reveal one glyph")
   end)
 
   test("the last wreck log earns the log glyph only once", function()

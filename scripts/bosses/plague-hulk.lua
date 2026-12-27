@@ -228,9 +228,9 @@ function M.tick(summon, surface, _force)
           if weaken < 1 then
             local position = util.copy_position(unit.position)
             local duration_ticks = math.floor(SPORE_SECONDS * (1 - weaken) * 60 + 0.5)
-            telegraph.filling_circle(summon, surface, position, SPORE_RADIUS, SPORE_TELEGRAPH_TICKS)
+            telegraph.filling_circle(summon, surface, unit, SPORE_RADIUS, SPORE_TELEGRAPH_TICKS)
             telegraph.queue(summon, "spores", SPORE_TELEGRAPH_TICKS,
-              { position = position, duration_ticks = duration_ticks })
+              { position = position, duration_ticks = duration_ticks }, { unit })
           end
           break
         end
@@ -245,7 +245,13 @@ end
 ---@param entry NbPending
 function M.on_pending(summon, surface, force, entry)
   if entry.kind == "spores" then
-    release_spores(summon, surface, force, entry.data.position,
+    -- the cloud goes with its unit, and a unit killed on the way takes its circle and its spores with it;
+    -- a fight saved before 3.1.2 has only the place
+    local unit = entry.entities and entry.entities[1]
+    if unit and not unit.valid then
+      return
+    end
+    release_spores(summon, surface, force, unit and unit.position or entry.data.position,
       entry.data.duration_ticks or SPORE_SECONDS * 60)
   end
 end

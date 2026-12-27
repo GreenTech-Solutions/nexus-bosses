@@ -27,7 +27,6 @@ local LONELY_RADIUS = 64
 local SHADE_TICKS = 180
 -- the shade stands near the edge of what the player sees at the default zoom (the screen is wider than tall)
 local SHADE_RADIUS = { x = 22, y = 11 }
-local MOBILE = { "character", "car", "spider-vehicle", "locomotive", "cargo-wagon", "fluid-wagon", "artillery-wagon" }
 
 function M.init()
   storage.whisper = storage.whisper or {}
@@ -57,10 +56,14 @@ end
 ---@param position MapPosition
 ---@return boolean
 local function lonely(surface, force, position)
-  local all = surface.count_entities_filtered({ position = position, radius = LONELY_RADIUS, force = force, limit = 50 })
-  local mobile = surface.count_entities_filtered({ position = position, radius = LONELY_RADIUS, force = force, type = MOBILE,
-    limit = 50 })
-  return all - mobile == 0
+  local found = surface.find_entities_filtered({ position = position, radius = LONELY_RADIUS, force = force, limit = 50 })
+  for _, entity in ipairs(found) do
+    -- the wild ruins of Nexus belong to the player force, but nobody built them
+    if entity.prototype.is_building and (entity.last_user or not entity.name:find("^fulgoran%-ruin%-")) then
+      return false
+    end
+  end
+  return #found < 50
 end
 
 ---A precursor of the stage that walks away and is gone.
@@ -208,7 +211,8 @@ function M.on_tick(tick, test_callback)
   for _, player in pairs(game.connected_players) do
     local character = player.character
     local mode = settings.get_player_settings(player)["nexus-bosses-hallucinations"].value
-    if character and character.surface_index == surface.index and mode ~= "off" then
+    if character and character.surface_index == surface.index and mode ~= "off"
+      and player.controller_type ~= defines.controllers.remote then -- a phantom would appear under the camera
       local force = player.force --[[@as LuaForce]]
       local stage = stage_of(force)
       if stage then

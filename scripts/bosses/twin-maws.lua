@@ -11,30 +11,48 @@ local M = {}
 local DISTANCE_MIN = 45
 local DISTANCE_MAX = 65
 local SPREAD = 0.35 -- radians between the two
+local TRIES = 24 -- places looked at for each maw, farther and farther from its side
 local MUTUAL_HEAL_SHARE = 0.003
 local RISE_SECONDS = 20
 local RISE_RADIUS = 4
 
 ---@param summon NbSummon
 ---@param surface LuaSurface
+---@param name string
+---@param angle number
+---@return LuaEntity|nil
+local function create_maw(summon, surface, name, angle)
+  for try = 1, TRIES do
+    local turn = (try - 1) / TRIES * math.pi * (math.random(2) == 1 and 1 or -1)
+    local wanted = util.offset(summon.position, angle + turn, DISTANCE_MIN + math.random() * (DISTANCE_MAX - DISTANCE_MIN))
+    util.ensure_generated(surface, wanted)
+    local position = surface.find_non_colliding_position(name, wanted, 20, 1)
+    if position then
+      return surface.create_entity({ name = name, position = position, force = "enemy" })
+    end
+  end
+  return nil
+end
+
+---@param summon NbSummon
+---@param surface LuaSurface
 ---@return boolean ok
 ---@return string|nil message_key
 function M.spawn(summon, surface)
-  local placed = 0
+  local maws = {}
   for index, name in ipairs({ cfg.MAW_FIRE, cfg.MAW_ACID }) do
     local angle = summon.angle + (index == 1 and -SPREAD or SPREAD)
-    local wanted = util.offset(summon.position, angle, DISTANCE_MIN + math.random() * (DISTANCE_MAX - DISTANCE_MIN))
-    util.ensure_generated(surface, wanted)
-    local position = surface.find_non_colliding_position(name, wanted, 20, 1)
-    local maw = position and surface.create_entity({ name = name, position = position, force = "enemy" })
-    if maw then
-      records.add(summon, maw, true, "boss")
-      util.burrow(surface, maw.position)
-      placed = placed + 1
-    end
+    maws[#maws + 1] = create_maw(summon, surface, name, angle)
   end
-  if placed == 0 then
+  if #maws < 2 then
+    for _, maw in ipairs(maws) do
+      maw.destroy()
+    end
     return false, "msg-fail-position"
+  end
+  for _, maw in ipairs(maws) do
+    records.add(summon, maw, true, "boss")
+    util.burrow(surface, maw.position)
   end
   local main_position = records.position(summon.tracked[1])
   summon.spawn_distance = main_position and util.distance(main_position, summon.position) or nil

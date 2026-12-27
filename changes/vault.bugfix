@@ -1,0 +1,4 @@
+Fixed that only the first force could open the vault console
+Fixed that the vault console did not appear among dense buildings
+Fixed that the vault did not appear after merging forces that beat all nine bosses together
+Fixed that the message about all nine bosses could show more than once

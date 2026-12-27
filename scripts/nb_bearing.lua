@@ -446,7 +446,7 @@ function M.lair_victory(force, surface, boss_id, position, weaken)
   ---@type number
   local loot_share = cfg.LAIR_LOOT_SHARE
   if weaken > 0 then
-    quality = assert(M.pylon_quality(force.name, boss_id))
+    quality = M.pylon_quality(force.name, boss_id) or quality
     loot_share = cfg.LAIR_LOOT_SHARE_PYLON
   end
   local wins = storage.bearing.wins[force.name] or {}
@@ -474,6 +474,7 @@ function M.raise_pylon(surface, boss_id)
   if (old and old.valid) or not lair then
     return
   end
+  util.ensure_generated(surface, lair) -- on a Nexus created again the lair has no ground yet
   local position = surface.find_non_colliding_position(cfg.PYLON, util.offset(lair, math.pi / 4, 8), 16, 0.5)
   local pylon = position and surface.create_entity({ name = cfg.PYLON, position = position, force = "neutral" })
   if not pylon then
@@ -483,6 +484,10 @@ function M.raise_pylon(surface, boss_id)
   pylon.minable_flag = false
   storage.bearing.pylons[boss_id] = pylon
   storage.bearing.pylon_units[pylon.unit_number] = boss_id
+  -- on a Nexus created again the pylon stays repaired for the forces that repaired it
+  for _, force in pairs(game.forces) do
+    M.draw_pylon(force, boss_id)
+  end
 end
 
 ---@param force_name string
@@ -517,7 +522,7 @@ local QUALITY_COLORS = {
 ---The repaired look for the force that repaired it: the summon circle and a glow in the colour of the quality.
 ---@param force LuaForce
 ---@param boss_id string
-local function draw_pylon(force, boss_id)
+function M.draw_pylon(force, boss_id)
   local pylon = storage.bearing.pylons[boss_id]
   local quality = M.pylon_quality(force.name, boss_id)
   if not (pylon and pylon.valid and quality) then
@@ -547,10 +552,40 @@ function M.repair_pylon(force, boss_id, quality)
   local qualities = storage.bearing.pylon_quality[force.name] or {}
   storage.bearing.pylon_quality[force.name] = qualities
   qualities[boss_id] = quality
-  draw_pylon(force, boss_id)
+  M.draw_pylon(force, boss_id)
   util.say(force, { "nexus-bosses.msg-pylon-repaired", { "nexus-bosses.boss-" .. boss_id },
     math.floor((cfg.PYLON_WEAKEN[quality] or 0) * 100) }, util.COLORS.good)
   util.play(force, "stage-complete")
+end
+
+---@param source_name string
+---@param destination LuaForce
+function M.on_forces_merged(source_name, destination)
+  local b = storage.bearing
+  local name = destination.name
+  local found, wins, qualities = b.found[name] or {}, b.wins[name] or {}, b.pylon_quality[name] or {}
+  b.found[name], b.wins[name], b.pylon_quality[name] = found, wins, qualities
+  for boss_id, tick in pairs(b.found[source_name] or {}) do
+    found[boss_id] = found[boss_id] or tick
+  end
+  for boss_id, count in pairs(b.wins[source_name] or {}) do
+    wins[boss_id] = (wins[boss_id] or 0) + count
+  end
+  for _, objects in pairs(b.pylon_fx[source_name] or {}) do
+    for _, object in ipairs(objects) do
+      if object.valid then
+        object.destroy()
+      end
+    end
+  end
+  for boss_id, quality in pairs(b.pylon_quality[source_name] or {}) do
+    local own = qualities[boss_id]
+    if not own or prototypes.quality[quality].level > prototypes.quality[own].level then
+      qualities[boss_id] = quality
+      M.draw_pylon(destination, boss_id)
+    end
+  end
+  b.found[source_name], b.wins[source_name], b.pylon_quality[source_name], b.pylon_fx[source_name] = nil, nil, nil, nil
 end
 
 ---A player closed the pylon: a trophy of its boss of a better quality repairs it; anything else goes back.
@@ -575,15 +610,14 @@ function M.on_pylon_closed(player, pylon)
       repaired = quality
     end
   end
-  -- whatever is left goes back to the player
-  for _, item in ipairs(inventory.get_contents()) do
-    local stack = { name = item.name, quality = item.quality, count = item.count }
-    local given = player.insert(stack)
-    if given < item.count then
-      pylon.surface.spill_item_stack({ position = player.position, stack = { name = item.name, quality = item.quality,
-        count = item.count - given }, enable_looted = true, allow_belts = false })
+  -- whatever is left goes back to the player: the stack itself, an armor keeps its equipment
+  for index = 1, #inventory do
+    local stack = inventory[index]
+    if stack.valid_for_read then
+      stack.count = stack.count - player.insert(stack)
     end
   end
+  pylon.surface.spill_inventory({ position = pylon.position, inventory = inventory, enable_looted = true, allow_belts = false })
   inventory.clear()
   if repaired then
     M.repair_pylon(force, boss_id, repaired)
